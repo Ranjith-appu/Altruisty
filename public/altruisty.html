@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Altruisty Innovation Pvt Ltd — Internships, Mentorship, Startup Launchpad</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --void:#070a12;
+    --navy:#0a1a3e;
+    --bg:#1c2433;
+    --shadow-dark:#11151f;
+    --shadow-light:#2a3549;
+    --brand-blue:#1e6fd9;
+    --brand-blue-light:#4fa3ff;
+    --purple:#7b5cff;
+    --ice:#e9edf7;
+    --line: rgba(233,237,247,0.10);
+    --success:#33d68f;
+
+    --shadow-raised: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+    --shadow-raised-sm: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+    --shadow-pressed: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background: var(--void);
+    color: var(--ice);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{ background: var(--brand-blue); color:#fff; }
+  .mono{ font-family:'JetBrains Mono', monospace; letter-spacing:0.06em; }
+
+  #bg-canvas{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  #cursor-glow{
+    position:fixed; width:420px; height:420px; border-radius:50%;
+    background: radial-gradient(circle, rgba(30,111,217,0.14), transparent 70%);
+    pointer-events:none; z-index:1; transform:translate(-50%,-50%); transition: opacity 0.3s;
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 48px;
+    backdrop-filter: blur(14px);
+    background: linear-gradient(to bottom, rgba(7,10,18,0.8), transparent);
+  }
+  .logo{ display:flex; align-items:center; gap:10px; }
+  .logo-mark{
+    width:34px; height:34px; border-radius:9px;
+    background: linear-gradient(135deg, var(--brand-blue-light), var(--brand-blue));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:1rem; color:#fff;
+  }
+  .logo-text{ font-weight:700; font-size:1.05rem; letter-spacing:0.01em; }
+  .logo-text .sub{ display:block; font-size:0.6rem; font-weight:400; color: rgba(233,237,247,0.5); letter-spacing:0.08em; margin-top:1px; }
+
+  .nav-links{ display:flex; gap:36px; font-size:0.82rem; }
+  .nav-links a{
+    color: rgba(233,237,247,0.65); text-decoration:none;
+    font-family:'JetBrains Mono', monospace; letter-spacing:0.04em;
+    position:relative; transition: color 0.25s;
+  }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:-6px; height:1px; width:0%;
+    background: var(--brand-blue-light); transition: width 0.3s;
+  }
+  .nav-links a:hover{ color: var(--ice); }
+  .nav-links a:hover::after{ width:100%; }
+
+  .nav-cta{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem;
+    padding:10px 22px; border-radius:100px;
+    border:none; box-shadow: var(--shadow-raised-sm);
+    color: var(--brand-blue-light); background: var(--bg);
+    cursor:pointer; letter-spacing:0.03em; transition: all 0.3s;
+  }
+  .nav-cta:hover{ box-shadow: var(--shadow-raised); }
+
+  section{ position:relative; z-index:2; }
+
+  /* ---------- hero / home ---------- */
+  #home{ height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 24px; position:relative; }
+  #hero-3d-canvas{ position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:0; transition: opacity 1.4s ease; pointer-events:none; }
+  #home > *:not(#hero-3d-canvas){ position:relative; z-index:1; }
+  .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:0.75rem; letter-spacing:0.3em; color: var(--brand-blue-light); opacity:0; text-transform:uppercase; }
+  .eyebrow .dash{ display:inline-block; width:28px; height:1px; background:var(--brand-blue-light); vertical-align:middle; margin-right:10px; }
+
+  h1.hero-title{ font-size: clamp(2.4rem, 6.4vw, 5.4rem); font-weight:700; line-height:1.05; margin-top:22px; letter-spacing:-0.02em; }
+  h1.hero-title .line{ overflow:hidden; display:block; }
+  h1.hero-title .line span{ display:inline-block; opacity:0; transform: translateY(110%); }
+  h1.hero-title .gradient{ background: linear-gradient(90deg, var(--brand-blue-light), #7ecbff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  .hero-sub{ max-width:600px; margin: 26px auto 0; color: rgba(233,237,247,0.6); font-size:1.02rem; line-height:1.65; opacity:0; }
+  .hero-ctas{ display:flex; gap:18px; margin-top:40px; opacity:0; flex-wrap:wrap; justify-content:center; }
+  .btn{ position:relative; padding:15px 32px; border-radius:100px; font-family:'JetBrains Mono', monospace; font-size:0.85rem; letter-spacing:0.03em; cursor:pointer; border:none; overflow:hidden; transition: transform 0.25s, box-shadow 0.25s; }
+  .btn-primary{ background: linear-gradient(90deg, var(--brand-blue-light), var(--brand-blue)); color:#050810; font-weight:600; box-shadow: var(--shadow-raised-sm); }
+  .btn-ghost{ background: var(--bg); color: var(--ice); border:none; box-shadow: var(--shadow-raised-sm); }
+  .btn:hover{ transform: translateY(-3px); }
+  .btn-primary:hover{ box-shadow: var(--shadow-raised-sm), 0 10px 30px rgba(79,163,255,0.3); }
+  .btn-ghost:hover{ box-shadow: var(--shadow-raised); }
+  .btn:active{ transform: translateY(0); box-shadow: var(--shadow-pressed) !important; }
+
+  .hero-stats{ display:flex; gap:52px; margin-top:64px; opacity:0; flex-wrap:wrap; justify-content:center; }
+  .hero-stat-num{ font-family:'JetBrains Mono', monospace; font-size:1.7rem; font-weight:600; color: var(--brand-blue-light); }
+  .hero-stat-label{ font-family:'JetBrains Mono', monospace; font-size:0.65rem; color: rgba(233,237,247,0.45); margin-top:4px; text-transform:uppercase; letter-spacing:0.08em; }
+
+
+
+  /* ---------- section shell ---------- */
+  .section-inner{ max-width:1180px; margin:0 auto; padding: 150px 32px; }
+  .section-head{ text-align:center; margin-bottom:80px; }
+  .section-eyebrow{ font-family:'JetBrains Mono', monospace; font-size:0.72rem; letter-spacing:0.3em; color: var(--brand-blue-light); text-transform:uppercase; margin-bottom:16px; }
+  .section-title{ font-size: clamp(1.9rem, 4vw, 3.1rem); font-weight:700; letter-spacing:-0.01em; }
+  .section-sub{ color: rgba(233,237,247,0.55); max-width:560px; margin:18px auto 0; font-size:0.98rem; line-height:1.6; }
+
+  /* ---------- about strip (vision/mission) ---------- */
+  .vm-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:70px; }
+  @media(max-width:800px){ .vm-grid{ grid-template-columns:1fr; } }
+  .vm-card{
+    padding:34px 32px; border-radius:24px;
+    background: var(--bg); box-shadow: var(--shadow-raised); border:none;
+  }
+  .vm-label{ font-family:'JetBrains Mono', monospace; font-size:0.7rem; color: var(--brand-blue-light); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:14px; }
+  .vm-text{ color: rgba(233,237,247,0.68); font-size:0.94rem; line-height:1.7; }
+
+  /* ---------- journey (roadmap) ---------- */
+  #journey{ min-height:100vh; padding-bottom:60px; }
+  .roadmap-canvas-wrap{
+    position:relative; height: 600px; max-width:1180px; margin: 0 auto;
+    border-radius:28px; overflow:hidden; border:none; box-shadow: var(--shadow-raised);
+    background: radial-gradient(ellipse at 50% 20%, rgba(10,26,62,0.7), rgba(7,10,18,0.92));
+  }
+  #roadmap-canvas{ width:100%; height:100%; display:block; }
+  .stage-tooltip{
+    position:absolute; pointer-events:none; z-index:10; padding:12px 16px; border-radius:12px;
+    background: rgba(8,12,22,0.88); border:1px solid rgba(79,163,255,0.35); backdrop-filter: blur(12px);
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem; opacity:0; transition: opacity 0.2s;
+    transform: translate(-50%, -125%); white-space:nowrap; box-shadow: 0 10px 30px rgba(79,163,255,0.15);
+  }
+  .stage-tooltip .num{ color: var(--brand-blue-light); margin-right:8px; }
+  .roadmap-legend{ display:flex; justify-content:center; gap:30px; margin-top:26px; flex-wrap:wrap; }
+  .roadmap-legend .item{ font-family:'JetBrains Mono', monospace; font-size:0.72rem; color: rgba(233,237,247,0.5); display:flex; align-items:center; gap:8px; }
+  .roadmap-legend .sw{ width:8px; height:8px; border-radius:2px; }
+
+  /* stage detail cards under roadmap */
+  .stage-cards{ display:grid; grid-template-columns: repeat(3,1fr); gap:22px; margin-top:56px; }
+  @media(max-width:900px){ .stage-cards{ grid-template-columns:1fr; } }
+  .stage-card{
+    padding:28px 26px; border-radius:20px; background: var(--bg); box-shadow: var(--shadow-raised-sm);
+    border:none; transition: transform 0.35s, box-shadow 0.35s;
+  }
+  .stage-card:hover{ transform: translateY(-6px); box-shadow: var(--shadow-raised); }
+  .stage-card-tag{ font-family:'JetBrains Mono', monospace; font-size:0.68rem; color: var(--brand-blue-light); letter-spacing:0.1em; }
+  .stage-card-title{ font-size:1.15rem; font-weight:600; margin:12px 0 12px; }
+  .stage-card ul{ list-style:none; padding:0; }
+  .stage-card li{ font-size:0.85rem; color: rgba(233,237,247,0.55); line-height:1.8; padding-left:16px; position:relative; }
+  .stage-card li::before{ content:'—'; position:absolute; left:0; color: var(--brand-blue-light); }
+
+  /* internship types row */
+  .types-wrap{ margin-top:80px; }
+  .types-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:16px; }
+  @media(max-width:900px){ .types-grid{ grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:600px){ .types-grid{ grid-template-columns: 1fr; } }
+  .type-chip{
+    padding:20px 20px; border-radius:18px; background: var(--bg); box-shadow: var(--shadow-raised-sm); border:none;
+    display:flex; align-items:center; gap:14px; transition: box-shadow 0.3s, transform 0.3s;
+  }
+  .type-chip:hover{ box-shadow: var(--shadow-raised); transform: translateY(-3px); }
+  .type-chip-num{ font-family:'JetBrains Mono', monospace; color: var(--brand-blue-light); font-weight:600; font-size:1rem; flex-shrink:0; }
+  .type-chip-label{ font-size:0.88rem; color: rgba(233,237,247,0.8); }
+
+  /* benefits two-column */
+  .benefits-wrap{ margin-top:100px; display:grid; grid-template-columns:1fr 1fr; gap:40px; }
+  @media(max-width:900px){ .benefits-wrap{ grid-template-columns:1fr; } }
+  .benefits-col{ padding:32px 30px; border-radius:24px; background: var(--bg); box-shadow: var(--shadow-raised); border:none; }
+  .benefits-col h3{ font-size:1.2rem; margin-bottom:20px; font-weight:600; }
+  .benefits-col ul{ list-style:none; padding:0; }
+  .benefits-col li{ font-size:0.88rem; color: rgba(233,237,247,0.62); line-height:1.6; padding:10px 0 10px 26px; position:relative; }
+  .benefits-col li::before{ content:'✓'; position:absolute; left:0; top:10px; color: var(--success); font-weight:700; }
+
+  /* ---------- domains ---------- */
+  #domains{ padding-bottom:40px; }
+  .domain-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:18px; }
+  @media(max-width:900px){ .domain-grid{ grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:560px){ .domain-grid{ grid-template-columns: 1fr; } }
+  .domain-card{
+    padding:30px 24px; border-radius:22px; background: var(--bg); box-shadow: var(--shadow-raised-sm); border:none;
+    position:relative; overflow:hidden; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s;
+  }
+  .domain-card:hover{ transform: translateY(-8px); box-shadow: var(--shadow-raised); }
+  .domain-icon{
+    width:44px; height:44px; border-radius:14px; margin-bottom:18px;
+    background: linear-gradient(135deg, var(--brand-blue-light), var(--brand-blue));
+    box-shadow: var(--shadow-raised-sm);
+    display:flex; align-items:center; justify-content:center; font-size:1.15rem; z-index:2; position:relative;
+  }
+  .domain-name{ font-size:1.02rem; font-weight:600; z-index:2; position:relative; }
+  .domain-desc{ font-size:0.78rem; color: rgba(233,237,247,0.5); margin-top:8px; z-index:2; position:relative; line-height:1.5; }
+
+  /* services */
+  .services-wrap{ margin-top:90px; }
+  .services-list{ display:grid; grid-template-columns: repeat(5,1fr); gap:16px; }
+  @media(max-width:900px){ .services-list{ grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:560px){ .services-list{ grid-template-columns: 1fr; } }
+  .service-pill{
+    text-align:center; padding:26px 16px; border-radius:18px; background: var(--bg);
+    box-shadow: var(--shadow-raised-sm); border:none; transition: all 0.3s;
+  }
+  .service-pill:hover{ box-shadow: var(--shadow-raised); }
+  .service-pill-num{ font-family:'JetBrains Mono', monospace; color: var(--brand-blue-light); font-size:1.3rem; font-weight:600; }
+  .service-pill-label{ font-size:0.82rem; margin-top:10px; color: rgba(233,237,247,0.75); }
+
+  /* ---------- gallery ---------- */
+  #gallery{ padding-bottom:40px; }
+  .gallery-grid{
+    display:grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows:180px; gap:16px;
+  }
+  @media(max-width:900px){ .gallery-grid{ grid-template-columns: repeat(2,1fr); } }
+  @media(max-width:560px){ .gallery-grid{ grid-template-columns: 1fr; } }
+  .gallery-tile{
+    border-radius:22px; position:relative; overflow:hidden; cursor:pointer;
+    border:none; box-shadow: var(--shadow-raised-sm);
+    display:flex; align-items:flex-end; padding:18px;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s;
+  }
+  .gallery-tile:hover{ transform: scale(1.02); box-shadow: var(--shadow-raised); }
+  .gallery-tile.span2{ grid-column: span 2; }
+  .gallery-tile.tall{ grid-row: span 2; }
+  .gallery-tile-label{
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem; letter-spacing:0.05em;
+    color: rgba(255,255,255,0.92); z-index:2; text-transform:uppercase;
+    background: rgba(0,0,0,0.35); padding:6px 12px; border-radius:100px; backdrop-filter: blur(6px);
+  }
+  .gt1{ background: linear-gradient(150deg, #1e6fd9, #0a1a3e); }
+  .gt2{ background: linear-gradient(150deg, #4fa3ff, #1e6fd9); }
+  .gt3{ background: linear-gradient(150deg, #0a1a3e, #071022); }
+  .gt4{ background: linear-gradient(150deg, #33d68f, #0a1a3e); }
+  .gt5{ background: linear-gradient(150deg, #1e6fd9, #4fa3ff); }
+  .gt6{ background: linear-gradient(150deg, #071022, #1e6fd9); }
+  .gallery-tile::after{
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(to top, rgba(0,0,0,0.45), transparent 55%);
+  }
+  .gallery-tile-label{ position:relative; }
+
+  /* ---------- contact ---------- */
+  #contact{ padding-bottom:120px; }
+  .contact-wrap{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap:40px; }
+  @media(max-width:900px){ .contact-wrap{ grid-template-columns:1fr; } }
+
+  .contact-info{
+    padding:40px 36px; border-radius:24px; background: var(--bg); box-shadow: var(--shadow-raised); border:none;
+  }
+  .contact-row{ display:flex; align-items:center; gap:16px; padding:16px 0; }
+  .contact-icon{
+    width:42px; height:42px; border-radius:14px; background: var(--bg); box-shadow: var(--shadow-raised-sm);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.1rem;
+  }
+  .contact-label{ font-family:'JetBrains Mono', monospace; font-size:0.66rem; color: rgba(233,237,247,0.45); text-transform:uppercase; letter-spacing:0.08em; }
+  .contact-value{ font-size:0.95rem; color: var(--ice); margin-top:3px; }
+  .contact-value a{ color: var(--brand-blue-light); text-decoration:none; }
+
+  .contact-note{
+    margin-top:26px; padding:18px 20px; border-radius:16px;
+    background: rgba(51,214,143,0.06); box-shadow: var(--shadow-pressed);
+    font-size:0.82rem; color: rgba(233,237,247,0.75); line-height:1.6;
+  }
+  .contact-note strong{ color: var(--success); }
+
+  .contact-form{ padding:40px 36px; border-radius:24px; background: var(--bg); box-shadow: var(--shadow-raised); border:none; }
+  .field-label{ display:block; font-size:0.68rem; color: rgba(233,237,247,0.45); margin-bottom:8px; text-transform:uppercase; }
+  .field-input, .field-textarea{
+    width:100%; padding:13px 14px; margin-bottom:18px; border-radius:14px;
+    background: var(--bg); box-shadow: var(--shadow-pressed); border:none; color: var(--ice);
+    font-family:'Space Grotesk', sans-serif; font-size:0.9rem; outline:none;
+    transition: box-shadow 0.25s;
+  }
+  .field-textarea{ resize:vertical; min-height:100px; font-family:'Space Grotesk', sans-serif; }
+  .field-input:focus, .field-textarea:focus{ box-shadow: var(--shadow-pressed), 0 0 0 2px rgba(79,163,255,0.35); }
+  .field-input::placeholder, .field-textarea::placeholder{ color: rgba(233,237,247,0.25); }
+  .contact-submit{ width:100%; padding:14px; }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:50px 48px; text-align:center; color: rgba(233,237,247,0.35);
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem; letter-spacing:0.04em;
+    border-top:1px solid var(--line);
+  }
+  footer a{ color: rgba(233,237,247,0.5); text-decoration:none; }
+  footer a:hover{ color: var(--brand-blue-light); }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-track{ background: var(--void); }
+  ::-webkit-scrollbar-thumb{ background: rgba(233,237,247,0.15); border-radius:10px; }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  a:focus-visible, button:focus-visible, .btn:focus-visible{ outline: 2px solid var(--brand-blue-light); outline-offset:3px; }
+
+  @media(max-width:800px){
+    nav{ padding:16px 22px; }
+    .nav-links{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="cursor-glow"></div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-mark">A</div>
+    <div class="logo-text">ALTRUISTY<span class="sub">INNOVATION PVT LTD</span></div>
+  </div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#journey">Journey</a>
+    <a href="#domains">Domains</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact Us</a>
+    <a href="intern-dashboard.html" style="color:var(--brand-blue-light);">Intern Login</a>
+  </div>
+  <button class="nav-cta" onclick="window.location.href='intern-dashboard.html'">Apply Now</button>
+</nav>
+
+<!-- ================= HOME ================= -->
+<section id="home">
+  <canvas id="hero-3d-canvas"></canvas>
+  <div class="eyebrow"><span class="dash"></span>MENTORSHIP · PROJECT EXECUTION · STARTUP INCUBATION</div>
+  <h1 class="hero-title">
+    <span class="line"><span>Building a</span></span>
+    <span class="line"><span class="gradient">better future.</span></span>
+  </h1>
+  <p class="hero-sub">Altruisty is a dynamic innovation-driven company empowering students and entrepreneurs with real-world project experience, expert mentorship, and a structured launchpad from training to career.</p>
+  <div class="hero-ctas">
+    <button class="btn btn-primary">Catch Your Ticket →</button>
+    <button class="btn btn-ghost">Explore the Journey</button>
+  </div>
+
+  <div class="hero-stats">
+    <div><div class="hero-stat-num">6</div><div class="hero-stat-label">Internship Types</div></div>
+    <div><div class="hero-stat-num">7+</div><div class="hero-stat-label">Domains Offered</div></div>
+    <div><div class="hero-stat-num">2</div><div class="hero-stat-label">Dual Certifications</div></div>
+    <div><div class="hero-stat-num">3</div><div class="hero-stat-label">Stage Career Model</div></div>
+  </div>
+
+
+</section>
+
+<!-- ================= ABOUT / VISION-MISSION ================= -->
+<section id="about">
+  <div class="section-inner" style="padding-top:0;">
+    <div class="section-head">
+      <div class="section-eyebrow">About Us</div>
+      <h2 class="section-title">A unique partnership: Skill Centra + Altruisty</h2>
+      <p class="section-sub">Students begin with Skill Centra's structured training, then proceed to Altruisty internships — applying their learning in live industry projects guided by professional mentors.</p>
+    </div>
+
+    <div class="vm-grid">
+      <div class="vm-card">
+        <div class="vm-label">Vision</div>
+        <div class="vm-text">To empower entrepreneurs and students by providing comprehensive resources, expert mentorship, and strategic support to turn ideas into successful ventures.</div>
+      </div>
+      <div class="vm-card">
+        <div class="vm-label">Mission</div>
+        <div class="vm-text">To be the leading launchpad for startups, fostering innovation and driving entrepreneurial success — guiding every action and decision toward that purpose.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOURNEY ================= -->
+<section id="journey">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-eyebrow">The Internship Journey</div>
+      <h2 class="section-title">Three islands. One structured path.</h2>
+      <p class="section-sub">Drag to orbit. Hover a stage to see what happens there — the exact route every student travels from training to career readiness.</p>
+    </div>
+
+    <div class="roadmap-canvas-wrap">
+      <canvas id="roadmap-canvas"></canvas>
+      <div class="stage-tooltip" id="stageTooltip"><span class="num"></span><span class="label"></span></div>
+    </div>
+
+    <div class="roadmap-legend">
+      <div class="item"><span class="sw" style="background:var(--brand-blue-light);"></span>Stage 1 — Training (Skill Centra)</div>
+      <div class="item"><span class="sw" style="background:var(--brand-blue);"></span>Stage 2 — Internship (Altruisty)</div>
+      <div class="item"><span class="sw" style="background:var(--success);"></span>Stage 3 — Certification &amp; Career</div>
+    </div>
+
+    <div class="stage-cards">
+      <div class="stage-card">
+        <div class="stage-card-tag">STAGE 1 · SKILL CENTRA</div>
+        <div class="stage-card-title">Training</div>
+        <ul>
+          <li>Hands-on sessions</li>
+          <li>Concept learning with tools</li>
+          <li>Practical assignments</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-card-tag">STAGE 2 · ALTRUISTY</div>
+        <div class="stage-card-title">Internship</div>
+        <ul>
+          <li>Live projects with industry mentors</li>
+          <li>Collaboration with real teams</li>
+          <li>Continuous feedback &amp; improvement</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-card-tag">STAGE 3 · CAREER READINESS</div>
+        <div class="stage-card-title">Certification</div>
+        <ul>
+          <li>Resume building &amp; portfolio creation</li>
+          <li>Dual certification (Training + Internship)</li>
+          <li>Placement assistance &amp; guidance</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="types-wrap">
+      <div class="section-head" style="margin-bottom:40px;">
+        <div class="section-eyebrow">Types of Internship</div>
+        <h2 class="section-title" style="font-size:2rem;">Choose the path that fits your goals</h2>
+      </div>
+      <div class="types-grid">
+        <div class="type-chip"><span class="type-chip-num">01</span><span class="type-chip-label">Real Time Industry Project Internship</span></div>
+        <div class="type-chip"><span class="type-chip-num">02</span><span class="type-chip-label">Industry Training Internship</span></div>
+        <div class="type-chip"><span class="type-chip-num">03</span><span class="type-chip-label">Project Internship</span></div>
+        <div class="type-chip"><span class="type-chip-num">04</span><span class="type-chip-label">Non Technical Internship</span></div>
+        <div class="type-chip"><span class="type-chip-num">05</span><span class="type-chip-label">Technical Internship</span></div>
+        <div class="type-chip"><span class="type-chip-num">06</span><span class="type-chip-label">Final Year Project Internship</span></div>
+      </div>
+    </div>
+
+    <div class="benefits-wrap">
+      <div class="benefits-col">
+        <h3>Altruisty Internship Benefits</h3>
+        <ul>
+          <li>Offer Letter &amp; Completion Certificate from Altruisty</li>
+          <li>Dual Certification (Training + Internship)</li>
+          <li>Live Mentor Sessions &amp; Doubt Clarifications</li>
+          <li>Resume Building Support</li>
+          <li>Hands-On Project Experience</li>
+          <li>Portfolio Development for career opportunities</li>
+          <li>Entrepreneurial Guidance for startup-minded students</li>
+          <li>Placement Readiness with real industry exposure</li>
+        </ul>
+      </div>
+      <div class="benefits-col">
+        <h3>What Students Gain from Altruisty</h3>
+        <ul>
+          <li>Practical Exposure through our Industry Project</li>
+          <li>Skill Enhancement for Competitive Job Markets</li>
+          <li>Increased Employability with Industry-Grade Output</li>
+          <li>Certificate Recognition for your career</li>
+          <li>Opportunity to Build a Startup with our Expert Support</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOMAINS ================= -->
+<section id="domains">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-eyebrow">Domain We Offer</div>
+      <h2 class="section-title">Build in the domains that matter now</h2>
+      <p class="section-sub">A diverse range of technical domains — plus other software and core domains available on request.</p>
+    </div>
+
+    <div class="domain-grid">
+      <div class="domain-card"><div class="domain-icon">⚙️</div><div class="domain-name">IoT</div><div class="domain-desc">Connected devices &amp; embedded systems</div></div>
+      <div class="domain-card"><div class="domain-icon">🎨</div><div class="domain-name">UI / UX</div><div class="domain-desc">Product design &amp; user research</div></div>
+      <div class="domain-card"><div class="domain-icon">🤖</div><div class="domain-name">Generative AI</div><div class="domain-desc">LLMs, prompting &amp; AI-powered apps</div></div>
+      <div class="domain-card"><div class="domain-icon">📊</div><div class="domain-name">Data Analysis</div><div class="domain-desc">Insights, dashboards &amp; visualization</div></div>
+      <div class="domain-card"><div class="domain-icon">📱</div><div class="domain-name">App Development</div><div class="domain-desc">Native &amp; cross-platform mobile apps</div></div>
+      <div class="domain-card"><div class="domain-icon">🌐</div><div class="domain-name">Web Development</div><div class="domain-desc">Full-stack, responsive web platforms</div></div>
+      <div class="domain-card"><div class="domain-icon">💻</div><div class="domain-name">Full Stack</div><div class="domain-desc">Java · MERN · MEAN · Python</div></div>
+      <div class="domain-card"><div class="domain-icon">➕</div><div class="domain-name">And More</div><div class="domain-desc">Other software &amp; core domains available</div></div>
+    </div>
+
+    <div class="services-wrap">
+      <div class="section-head" style="margin-bottom:40px;">
+        <div class="section-eyebrow">Services We Provide</div>
+        <h2 class="section-title" style="font-size:2rem;">Tailored for students, startups &amp; entrepreneurs</h2>
+      </div>
+      <div class="services-list">
+        <div class="service-pill"><div class="service-pill-num">01</div><div class="service-pill-label">Software Solutions</div></div>
+        <div class="service-pill"><div class="service-pill-num">02</div><div class="service-pill-label">Business Development</div></div>
+        <div class="service-pill"><div class="service-pill-num">03</div><div class="service-pill-label">Mentorship &amp; Training</div></div>
+        <div class="service-pill"><div class="service-pill-num">04</div><div class="service-pill-label">Education Empowerment</div></div>
+        <div class="service-pill"><div class="service-pill-num">05</div><div class="service-pill-label">Virtual Incubation Support</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GALLERY ================= -->
+<section id="gallery">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-eyebrow">Gallery</div>
+      <h2 class="section-title">Life inside Altruisty</h2>
+      <p class="section-sub">Moments from mentor sessions, live project sprints, and the team building the launchpad.</p>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="gallery-tile gt1 span2 tall"><span class="gallery-tile-label">Mentor Session</span></div>
+      <div class="gallery-tile gt2"><span class="gallery-tile-label">Live Project Sprint</span></div>
+      <div class="gallery-tile gt3"><span class="gallery-tile-label">Team Collaboration</span></div>
+      <div class="gallery-tile gt4"><span class="gallery-tile-label">Certification Day</span></div>
+      <div class="gallery-tile gt5 span2"><span class="gallery-tile-label">Skill Centra Training</span></div>
+      <div class="gallery-tile gt6"><span class="gallery-tile-label">Startup Pitch</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-eyebrow">Contact Us</div>
+      <h2 class="section-title">Join with our team</h2>
+      <p class="section-sub">Be part of a passionate team shaping the future through innovation and entrepreneurship. Your ideas, skills, and ambition can create real impact.</p>
+    </div>
+
+    <div class="contact-wrap">
+      <div class="contact-info">
+        <div class="contact-row">
+          <div class="contact-icon">📞</div>
+          <div><div class="contact-label">Phone</div><div class="contact-value"><a href="tel:+910000000000">+91 00000 00000</a></div></div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">✉️</div>
+          <div><div class="contact-label">Email</div><div class="contact-value"><a href="mailto:contact@example.com">contact@example.com</a></div></div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">🌐</div>
+          <div><div class="contact-label">Website</div><div class="contact-value"><a href="https://example.com" target="_blank" rel="noopener">example.com</a></div></div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">in</div>
+          <div><div class="contact-label">LinkedIn</div><div class="contact-value"><a href="https://linkedin.com/company/example-org" target="_blank" rel="noopener">linkedin.com/company/example-org</a></div></div>
+        </div>
+
+        <div class="contact-note">
+          <strong>Note:</strong> Special coupons available on request. Group discounts available for 3+ registrations. For current offers, contact us at +91 00000 00000.
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <form id="contactForm">
+          <label class="field-label mono">Full Name</label>
+          <input type="text" class="field-input" placeholder="Your name" required />
+          <label class="field-label mono">Email</label>
+          <input type="email" class="field-input" placeholder="you@example.com" required />
+          <label class="field-label mono">Interested Domain</label>
+          <input type="text" class="field-input" placeholder="e.g. Web Development, UI/UX" />
+          <label class="field-label mono">Message</label>
+          <textarea class="field-textarea" placeholder="Tell us what you're looking for..."></textarea>
+          <button type="submit" class="btn btn-primary contact-submit">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  ALTRUISTY INNOVATION PVT LTD © 2026 · <a href="https://example.com" target="_blank" rel="noopener">example.com</a> · Building a Better Future
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ============ CURSOR GLOW ============ */
+const cursorGlow = document.getElementById('cursor-glow');
+window.addEventListener('mousemove', (e)=>{
+  cursorGlow.style.left = e.clientX + 'px';
+  cursorGlow.style.top = e.clientY + 'px';
+});
+
+/* ============ BACKGROUND PARTICLE FIELD ============ */
+(function(){
+  const canvas = document.getElementById('bg-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.z = 12;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const count = 850;
+  const positions = new Float32Array(count*3);
+  const colorsArr = new Float32Array(count*3);
+  const palette = [ new THREE.Color(0x4fa3ff), new THREE.Color(0x1e6fd9), new THREE.Color(0xe9edf7) ];
+  for(let i=0;i<count;i++){
+    positions[i*3] = (Math.random()-0.5)*40;
+    positions[i*3+1] = (Math.random()-0.5)*24;
+    positions[i*3+2] = (Math.random()-0.5)*30;
+    const c = palette[Math.floor(Math.random()*palette.length)];
+    colorsArr[i*3]=c.r; colorsArr[i*3+1]=c.g; colorsArr[i*3+2]=c.b;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colorsArr,3));
+  const mat = new THREE.PointsMaterial({ size:0.05, vertexColors:true, transparent:true, opacity:0.6, depthWrite:false });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  const gridGeo = new THREE.PlaneGeometry(60,60,30,30);
+  const gridMat = new THREE.MeshBasicMaterial({ color:0x0a1a3e, wireframe:true, transparent:true, opacity:0.16 });
+  const grid = new THREE.Mesh(gridGeo, gridMat);
+  grid.rotation.x = -Math.PI/2.3;
+  grid.position.y = -6; grid.position.z = -6;
+  scene.add(grid);
+
+  let mouseX=0, mouseY=0;
+  window.addEventListener('mousemove', (e)=>{
+    mouseX = (e.clientX/window.innerWidth - 0.5);
+    mouseY = (e.clientY/window.innerHeight - 0.5);
+  });
+
+  function animate(){
+    requestAnimationFrame(animate);
+    points.rotation.y += 0.0006;
+    points.rotation.x += 0.0002;
+    camera.position.x += (mouseX*1.5 - camera.position.x)*0.02;
+    camera.position.y += (-mouseY*1.5 - camera.position.y)*0.02;
+    camera.lookAt(scene.position);
+    grid.material.opacity = 0.12 + Math.sin(Date.now()*0.0004)*0.04;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+/* ============ HERO 3D CENTERPIECE — floating shape cluster ============ */
+(function(){
+  const canvas = document.getElementById('hero-3d-canvas');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 9);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  scene.add(new THREE.AmbientLight(0x8899cc, 1.1));
+  const key = new THREE.PointLight(0x4fa3ff, 3, 30);
+  key.position.set(4, 4, 6);
+  scene.add(key);
+  const rim = new THREE.PointLight(0x7b5cff, 2.2, 30);
+  rim.position.set(-5, -3, 4);
+  scene.add(rim);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // Soft neomorphic-toned material — matte, low-shine, so it reads as a
+  // gently lit soft shape rather than a hard glossy render.
+  function softMaterial(color){
+    return new THREE.MeshStandardMaterial({ color, roughness:0.55, metalness:0.15, flatShading:false });
+  }
+
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), softMaterial(0x1e6fd9));
+  group.add(core);
+
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.12, 20, 100), softMaterial(0x4fa3ff));
+  ring.rotation.x = Math.PI/2.4;
+  group.add(ring);
+
+  const satellite1 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), softMaterial(0x7b5cff));
+  satellite1.position.set(2.6, 1.1, 0.6);
+  group.add(satellite1);
+
+  const satellite2 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), softMaterial(0x33d68f));
+  satellite2.position.set(-2.3, -0.8, 0.9);
+  group.add(satellite2);
+
+  const satellite3 = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), softMaterial(0x4fa3ff));
+  satellite3.position.set(-1.6, 1.7, -0.5);
+  group.add(satellite3);
+
+  group.scale.setScalar(0.85);
+
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', (e)=>{
+    mouseX = (e.clientX / window.innerWidth - 0.5);
+    mouseY = (e.clientY / window.innerHeight - 0.5);
+  });
+
+  let t = 0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t += 0.008;
+
+    core.rotation.y += 0.004;
+    core.rotation.x += 0.0015;
+    ring.rotation.z += 0.0025;
+
+    satellite1.position.y = 1.1 + Math.sin(t*1.3) * 0.25;
+    satellite2.position.y = -0.8 + Math.sin(t*1.6 + 1) * 0.22;
+    satellite3.position.y = 1.7 + Math.sin(t*1.1 + 2) * 0.2;
+    satellite1.rotation.y += 0.02;
+    satellite3.rotation.x += 0.015;
+
+    // gentle mouse-parallax tilt on the whole cluster
+    group.rotation.y += (mouseX * 0.6 - group.rotation.y) * 0.04;
+    group.rotation.x += (-mouseY * 0.4 - group.rotation.x) * 0.04;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // fade the canvas in once the scene is ready, matching the hero's own
+  // intro timing rather than popping in abruptly
+  gsap.to(canvas, { opacity:1, duration:1.6, delay:0.6, ease:'power2.out' });
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+/* ============ HERO INTRO TIMELINE ============ */
+const heroTL = gsap.timeline({ defaults:{ ease:'power4.out' } });
+heroTL
+  .to('.eyebrow', { opacity:1, duration:0.8, delay:0.3 })
+  .to('h1.hero-title .line span', { opacity:1, y:'0%', duration:1.1, stagger:0.15 }, '-=0.4')
+  .to('.hero-sub', { opacity:1, duration:0.9 }, '-=0.6')
+  .to('.hero-ctas', { opacity:1, duration:0.8 }, '-=0.6')
+  .to('.hero-stats', { opacity:1, duration:0.8 }, '-=0.5');
+
+/* ============ SCROLL REVEALS ============ */
+gsap.utils.toArray('.section-head').forEach(el=>{
+  gsap.from(el, { opacity:0, y:40, duration:1, ease:'power3.out', scrollTrigger:{ trigger: el, start:'top 82%' } });
+});
+gsap.utils.toArray('.vm-card').forEach((el,i)=>{
+  gsap.from(el, { opacity:0, y:40, duration:0.8, ease:'power3.out', delay:i*0.1, scrollTrigger:{ trigger: el, start:'top 88%' } });
+});
+gsap.utils.toArray('.stage-card').forEach((el,i)=>{
+  gsap.from(el, { opacity:0, y:40, duration:0.8, ease:'power3.out', delay:(i%3)*0.08, scrollTrigger:{ trigger: el, start:'top 90%' } });
+});
+gsap.utils.toArray('.type-chip').forEach((el,i)=>{
+  gsap.from(el, { opacity:0, y:24, duration:0.6, ease:'power3.out', delay:(i%3)*0.06, scrollTrigger:{ trigger: el, start:'top 92%' } });
+});
+gsap.utils.toArray('.benefits-col').forEach((el,i)=>{
+  gsap.from(el, { opacity:0, y:40, duration:0.8, ease:'power3.out', delay:i*0.1, scrollTrigger:{ trigger: el, start:'top 88%' } });
+});
+gsap.utils.toArray('.domain-card').forEach((el,i)=>{
+  gsap.from(el, { opacity:0, y:40, duration:0.7, ease:'power3.out', delay:(i%4)*0.07, scrollTrigger:{ trigger: el, start:'top 90%' } });
+});
+gsap.utils.toArray('.service-pill').forEach((el,i)=>{
+  gsap.from(el, { opacity:0, y:24, duration:0.6, ease:'power3.out', delay:(i%5)*0.06, scrollTrigger:{ trigger: el, start:'top 92%' } });
+});
+gsap.utils.toArray('.gallery-tile').forEach((el,i)=>{
+  gsap.from(el, { opacity:0, scale:0.92, duration:0.7, ease:'power3.out', delay:(i%6)*0.06, scrollTrigger:{ trigger: el, start:'top 90%' } });
+});
+gsap.from('.contact-info', { opacity:0, x:-30, duration:0.9, ease:'power3.out', scrollTrigger:{ trigger:'.contact-wrap', start:'top 85%' } });
+gsap.from('.contact-form', { opacity:0, x:30, duration:0.9, ease:'power3.out', scrollTrigger:{ trigger:'.contact-wrap', start:'top 85%' } });
+
+/* ============ 3D JOURNEY ROADMAP ============ */
+(function(){
+  const wrap = document.querySelector('.roadmap-canvas-wrap');
+  const canvas = document.getElementById('roadmap-canvas');
+  const tooltip = document.getElementById('stageTooltip');
+
+  let W = wrap.clientWidth, H = wrap.clientHeight;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, W/H, 0.1, 100);
+  camera.position.set(0, 4, 15);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  scene.add(new THREE.AmbientLight(0x6688bb, 0.9));
+  const key = new THREE.PointLight(0x4fa3ff, 2.2, 30);
+  key.position.set(4,8,6);
+  scene.add(key);
+  const rim = new THREE.PointLight(0x1e6fd9, 1.6, 30);
+  rim.position.set(-6,4,-4);
+  scene.add(rim);
+
+  const stages = [
+    { label:'Training (Skill Centra)', color:0x4fa3ff },
+    { label:'Hands-On Sessions', color:0x4fa3ff },
+    { label:'Internship (Altruisty)', color:0x1e6fd9 },
+    { label:'Live Industry Projects', color:0x1e6fd9 },
+    { label:'Mentor Feedback', color:0x1e6fd9 },
+    { label:'Dual Certification', color:0x33d68f },
+    { label:'Career Readiness', color:0x33d68f },
+  ];
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const islandMeshes = [];
+  const radius = 8.5;
+
+  stages.forEach((s, i)=>{
+    const t = i/(stages.length-1);
+    const angle = (t - 0.5) * Math.PI * 0.85;
+    const x = Math.sin(angle) * radius;
+    const z = -Math.cos(angle) * radius + radius*0.55;
+    const y = Math.sin(t*Math.PI) * 1.6 - 0.4;
+
+    const islandGeo = new THREE.IcosahedronGeometry(0.62, 0);
+    const islandMat = new THREE.MeshStandardMaterial({
+      color: s.color, emissive: s.color, emissiveIntensity: 0.35,
+      metalness:0.3, roughness:0.35, flatShading:true
+    });
+    const island = new THREE.Mesh(islandGeo, islandMat);
+    island.position.set(x, y, z);
+    island.scale.y = 0.55;
+    island.userData = { label: s.label, index: i+1, baseY: y };
+    group.add(island);
+    islandMeshes.push(island);
+
+    const ringGeo = new THREE.RingGeometry(0.75, 0.95, 32);
+    const ringMat = new THREE.MeshBasicMaterial({ color: s.color, transparent:true, opacity:0.5, side:THREE.DoubleSide });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI/2;
+    ring.position.set(x, y-0.4, z);
+    group.add(ring);
+
+    const spriteMat = new THREE.SpriteMaterial({ color: s.color, transparent:true, opacity:0.35 });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.scale.set(2.4,2.4,1);
+    sprite.position.set(x,y,z);
+    group.add(sprite);
+  });
+
+  for(let i=0;i<islandMeshes.length-1;i++){
+    const a = islandMeshes[i].position;
+    const b = islandMeshes[i+1].position;
+    const mid = new THREE.Vector3().addVectors(a,b).multiplyScalar(0.5);
+    mid.y += 0.9;
+    const curve = new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone());
+    const pts = curve.getPoints(24);
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    const lineMat = new THREE.LineBasicMaterial({ color:0x4fa3ff, transparent:true, opacity:0.45 });
+    const line = new THREE.Line(lineGeo, lineMat);
+    group.add(line);
+  }
+
+  group.position.y = -0.5;
+
+  let isDragging = false, prevX = 0, prevY = 0;
+  let targetRotY = 0.3, targetRotX = 0.05;
+  let currentRotY = 0.3, currentRotX = 0.05;
+
+  canvas.addEventListener('pointerdown', (e)=>{ isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+  window.addEventListener('pointerup', ()=> isDragging = false );
+  window.addEventListener('pointermove', (e)=>{
+    if(isDragging){
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      targetRotY += dx * 0.005;
+      targetRotX = Math.max(-0.3, Math.min(0.5, targetRotX + dy*0.003));
+      prevX = e.clientX; prevY = e.clientY;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const mx = ((e.clientX - rect.left)/rect.width)*2 - 1;
+    const my = -((e.clientY - rect.top)/rect.height)*2 + 1;
+    mouse.set(mx, my);
+  });
+
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2(-10,-10);
+  let hovered = null;
+
+  function animate(){
+    requestAnimationFrame(animate);
+    currentRotY += (targetRotY - currentRotY) * 0.08;
+    currentRotX += (targetRotX - currentRotX) * 0.08;
+    group.rotation.y = currentRotY;
+    group.rotation.x = currentRotX;
+
+    islandMeshes.forEach((m, i)=>{
+      m.position.y = m.userData.baseY + Math.sin(Date.now()*0.0012 + i)*0.12;
+      m.rotation.y += 0.004;
+    });
+
+    raycaster.setFromCamera(mouse, camera);
+    const hits = raycaster.intersectObjects(islandMeshes);
+    if(hits.length){
+      if(hovered !== hits[0].object){
+        hovered = hits[0].object;
+        tooltip.style.opacity = 1;
+        tooltip.querySelector('.num').textContent = '0'+hovered.userData.index;
+        tooltip.querySelector('.label').textContent = hovered.userData.label;
+      }
+      const vec = hovered.position.clone().project(camera);
+      const tx = (vec.x*0.5+0.5)*W;
+      const ty = (-vec.y*0.5+0.5)*H;
+      tooltip.style.left = tx+'px';
+      tooltip.style.top = ty+'px';
+      canvas.style.cursor='pointer';
+    } else {
+      hovered = null;
+      tooltip.style.opacity = 0;
+      canvas.style.cursor='grab';
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  function resize(){
+    W = wrap.clientWidth; H = wrap.clientHeight;
+    camera.aspect = W/H;
+    camera.updateProjectionMatrix();
+    renderer.setSize(W,H);
+  }
+  window.addEventListener('resize', resize);
+
+  gsap.from(wrap, { opacity:0, y:60, duration:1.1, ease:'power3.out', scrollTrigger:{ trigger: wrap, start:'top 85%' } });
+})();
+
+/* ============ CONTACT FORM (prototype) ============ */
+document.getElementById('contactForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  const original = btn.textContent;
+  btn.textContent = 'Prototype only — no backend connected';
+  setTimeout(()=>{ btn.textContent = original; }, 1800);
+});
+</script>
+
+</body>
+</html>

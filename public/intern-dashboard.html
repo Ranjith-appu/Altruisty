@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portal — Altruisty</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#1c2433;
+    --bg-raise:#1f2839;
+    --shadow-dark:#11151f;
+    --shadow-light:#2a3549;
+    --brand-blue:#1e6fd9;
+    --brand-blue-light:#4fa3ff;
+    --purple:#7b5cff;
+    --ice:#e9edf7;
+    --line: rgba(233,237,247,0.06);
+    --success:#33d68f;
+    --warn:#ffb545;
+    --danger:#ff5f6d;
+
+    /* shared neomorphic shadow recipes — raised (extruded) and pressed (inset) */
+    --shadow-raised: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+    --shadow-raised-sm: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+    --shadow-pressed: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ background: var(--bg); color: var(--ice); font-family:'Space Grotesk', sans-serif; min-height:100vh; }
+  .mono{ font-family:'JetBrains Mono', monospace; letter-spacing:0.04em; }
+  a{ color: inherit; }
+  button{ font-family: inherit; cursor:pointer; }
+  input, textarea, select{ font-family: inherit; }
+  .hidden{ display:none !important; }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-track{ background: var(--bg); }
+  ::-webkit-scrollbar-thumb{ background: rgba(233,237,247,0.15); border-radius:10px; }
+
+  /* ================= TOPBAR ================= */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px; border:none;
+    background: var(--bg); box-shadow: var(--shadow-raised-sm);
+  }
+  .topbar-logo{ display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .logo-mark{ width:32px; height:32px; border-radius:9px; background: linear-gradient(135deg, var(--brand-blue-light), var(--brand-blue)); display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff; font-size:0.95rem; box-shadow: var(--shadow-raised-sm); }
+  .logo-text{ font-weight:700; font-size:0.98rem; }
+  .logo-text .sub{ display:block; font-size:0.58rem; font-weight:400; color: rgba(233,237,247,0.5); letter-spacing:0.08em; }
+  .topbar-right{ display:flex; align-items:center; gap:18px; }
+  .back-link{ font-size:0.78rem; color: rgba(233,237,247,0.55); text-decoration:none; font-family:'JetBrains Mono', monospace; }
+  .back-link:hover{ color: var(--brand-blue-light); }
+  .user-chip{ display:flex; align-items:center; gap:10px; padding:7px 14px 7px 7px; border-radius:100px; background: var(--bg); border:none; box-shadow: var(--shadow-raised-sm); font-size:0.82rem; }
+  .user-avatar{ width:26px; height:26px; border-radius:50%; background: linear-gradient(135deg, var(--brand-blue-light), var(--brand-blue)); display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:600; }
+  .role-badge{ font-family:'JetBrains Mono', monospace; font-size:0.6rem; padding:2px 8px; border-radius:100px; background: var(--bg); box-shadow: var(--shadow-pressed); color: var(--purple); text-transform:uppercase; }
+  .logout-btn{ background:none; border:none; color: rgba(233,237,247,0.4); font-size:0.75rem; padding:4px 8px; }
+  .logout-btn:hover{ color: var(--danger); }
+
+  /* ================= LOGIN SCREEN ================= */
+  #loginScreen{ min-height: calc(100vh - 65px); display:flex; align-items:center; justify-content:center; padding:24px; }
+  .login-card{ width:100%; max-width:440px; padding:40px 36px; border-radius:28px; background: var(--bg); border:none; box-shadow: var(--shadow-raised); }
+  .role-tabs{ display:flex; gap:6px; background: var(--bg); box-shadow: var(--shadow-pressed); border-radius:16px; padding:6px; margin-bottom:28px; }
+  .role-tab{ flex:1; padding:11px; border:none; border-radius:11px; background:transparent; color: rgba(233,237,247,0.5); font-family:'JetBrains Mono', monospace; font-size:0.78rem; letter-spacing:0.03em; transition: all 0.25s; }
+  .role-tab.active{ background: var(--bg); box-shadow: var(--shadow-raised-sm); color: var(--ice); }
+
+  .login-title{ font-size:1.4rem; font-weight:700; text-align:center; margin-bottom:6px; }
+  .login-sub{ text-align:center; font-size:0.82rem; color: rgba(233,237,247,0.5); margin-bottom:26px; }
+
+  .modal-logo{
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    font-weight:700; font-size:1rem; letter-spacing:0.1em;
+    margin: 0 auto 22px; cursor:pointer; width:fit-content;
+    padding:9px 18px; border-radius:100px;
+    transition: box-shadow 0.25s;
+    user-select:none;
+  }
+  .modal-logo:hover{ box-shadow: var(--shadow-raised-sm); }
+  .modal-logo .dot{
+    width:8px; height:8px; border-radius:50%; background: var(--brand-blue-light);
+    box-shadow: 0 0 10px var(--brand-blue-light), 0 0 20px var(--brand-blue-light);
+  }
+  .modal-hint{ text-align:center; margin-top:18px; font-size:0.68rem; color: rgba(233,237,247,0.32); }
+  .btn-admin{ background: linear-gradient(90deg, #ffb545, #ff8a3d); }
+
+  .field-label{ display:block; font-size:0.66rem; color: rgba(233,237,247,0.45); margin-bottom:8px; text-transform:uppercase; }
+  .field-input, .field-select{
+    width:100%; padding:13px 14px; margin-bottom:16px; border-radius:14px;
+    background: var(--bg); box-shadow: var(--shadow-pressed); border:none; color: var(--ice);
+    font-size:0.9rem; outline:none; transition: box-shadow 0.25s;
+  }
+  .field-select{ appearance:none; cursor:pointer; }
+  .field-input:focus, .field-select:focus{ box-shadow: var(--shadow-pressed), 0 0 0 2px rgba(79,163,255,0.35); }
+  .field-input::placeholder{ color: rgba(233,237,247,0.25); }
+  .field-row{ display:flex; gap:12px; }
+  .field-row > div{ flex:1; }
+
+  .btn{ padding:14px; border-radius:100px; border:none; font-family:'JetBrains Mono', monospace; font-size:0.85rem; letter-spacing:0.03em; transition: transform 0.2s, box-shadow 0.2s; }
+  .btn-primary{ background: linear-gradient(90deg, var(--brand-blue-light), var(--brand-blue)); color:#050810; font-weight:600; width:100%; box-shadow: var(--shadow-raised-sm); }
+  .btn-staff{ background: linear-gradient(90deg, #a78bff, var(--purple)); }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: var(--shadow-raised-sm), 0 10px 24px rgba(79,163,255,0.25); }
+  .btn-primary:active{ transform: translateY(0); box-shadow: var(--shadow-pressed); }
+  .btn-primary:disabled{ opacity:0.5; cursor:not-allowed; transform:none; box-shadow: var(--shadow-raised-sm); }
+  .btn-ghost{ background: var(--bg); color: var(--ice); border:none; box-shadow: var(--shadow-raised-sm); width:100%; }
+
+  .login-hint{ text-align:center; margin-top:18px; font-size:0.72rem; color: rgba(233,237,247,0.35); }
+  .login-error{ font-size:0.78rem; color: var(--danger); text-align:center; margin-top:14px; display:none; }
+  .form-toggle{ text-align:center; margin-top:16px; font-size:0.78rem; color: rgba(233,237,247,0.5); }
+  .form-toggle a{ color: var(--brand-blue-light); cursor:pointer; text-decoration:underline; }
+
+  /* ================= DASHBOARD SHELL ================= */
+  #dashScreen{ display:none; max-width:1140px; margin:0 auto; padding:36px 28px 80px; }
+  .dash-greeting{ font-size:1.6rem; font-weight:700; margin-bottom:4px; }
+  .dash-date{ font-size:0.85rem; color: rgba(233,237,247,0.5); margin-bottom:28px; font-family:'JetBrains Mono', monospace; }
+
+  .view-tabs{ display:flex; gap:8px; margin-bottom:28px; border-bottom:1px solid var(--line); }
+  .view-tab{ padding:12px 4px; margin-right:24px; background:none; border:none; color: rgba(233,237,247,0.45); font-size:0.85rem; border-bottom:2px solid transparent; transition: all 0.25s; }
+  .view-tab.active{ color: var(--ice); border-bottom-color: var(--brand-blue-light); }
+
+  .dash-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-bottom:28px; }
+  @media(max-width:800px){ .dash-grid{ grid-template-columns:1fr; } }
+
+  .panel{ padding:28px 26px; border-radius:24px; background: var(--bg); box-shadow: var(--shadow-raised); border:none; margin-bottom:28px; }
+  .panel-title{ font-size:1.05rem; font-weight:600; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+  .panel-sub{ font-size:0.78rem; color: rgba(233,237,247,0.5); margin-bottom:20px; }
+
+  .attendance-status{ display:flex; align-items:center; gap:14px; padding:16px; border-radius:16px; background: var(--bg); box-shadow: var(--shadow-pressed); border:none; margin-bottom:18px; }
+  .status-dot{ width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+  .status-dot.pending{ background: rgba(233,237,247,0.3); }
+  .status-dot.checking{ background: var(--warn); box-shadow:0 0 10px var(--warn); animation: pulse 1.2s infinite; }
+  .status-dot.success{ background: var(--success); box-shadow:0 0 10px var(--success); }
+  .status-dot.fail{ background: var(--danger); box-shadow:0 0 10px var(--danger); }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.4; } }
+  .status-text{ font-size:0.86rem; }
+  .status-text .mono{ font-size:0.72rem; color: rgba(233,237,247,0.45); display:block; margin-top:3px; }
+
+  .radar-wrap{ position:relative; width:100%; height:140px; display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
+  .radar-ring{ position:absolute; border-radius:50%; border:1px solid rgba(79,163,255,0.25); }
+  .radar-center{ width:14px; height:14px; border-radius:50%; background: var(--brand-blue-light); box-shadow:0 0 16px var(--brand-blue-light); z-index:2; }
+  .radar-ring.r1{ width:60px; height:60px; }
+  .radar-ring.r2{ width:100px; height:100px; }
+  .radar-ring.r3{ width:140px; height:140px; }
+  .radar-ring.pulse{ animation: radarPulse 2.2s ease-out infinite; }
+  @keyframes radarPulse{ 0%{ transform:scale(0.3); opacity:0.8; } 100%{ transform:scale(1); opacity:0; } }
+
+  .attendance-btn{ width:100%; }
+  .attendance-meta{ font-size:0.7rem; color: rgba(233,237,247,0.4); text-align:center; margin-top:12px; font-family:'JetBrains Mono', monospace; }
+
+  .stat-row{ display:grid; grid-template-columns: repeat(3,1fr); gap:14px; margin-top:8px; }
+  .stat-box{ text-align:center; padding:16px 10px; border-radius:16px; background: var(--bg); box-shadow: var(--shadow-raised-sm); border:none; }
+  .stat-num{ font-family:'JetBrains Mono', monospace; font-size:1.3rem; font-weight:600; color: var(--brand-blue-light); }
+  .stat-label{ font-size:0.66rem; color: rgba(233,237,247,0.45); margin-top:4px; text-transform:uppercase; letter-spacing:0.05em; }
+
+  .workdone-form textarea{
+    width:100%; min-height:110px; padding:14px; border-radius:16px; resize:vertical;
+    background: var(--bg); box-shadow: var(--shadow-pressed); border:none; color: var(--ice);
+    font-size:0.9rem; outline:none; margin-bottom:14px; transition: box-shadow 0.25s;
+  }
+  .workdone-form textarea:focus{ box-shadow: var(--shadow-pressed), 0 0 0 2px rgba(79,163,255,0.35); }
+  .workdone-form textarea::placeholder{ color: rgba(233,237,247,0.25); }
+  .workdone-row{ display:flex; gap:12px; flex-wrap:wrap; }
+  .workdone-row input{ flex:1; min-width:160px; }
+  .workdone-submit-row{ display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:12px; flex-wrap:wrap; }
+  .char-count{ font-size:0.7rem; color: rgba(233,237,247,0.35); font-family:'JetBrains Mono', monospace; }
+  .btn-submit-work{ padding:12px 26px; }
+
+  .locked-note{ display:flex; align-items:center; gap:10px; padding:14px 16px; border-radius:16px; background: var(--bg); box-shadow: var(--shadow-pressed); border:none; font-size:0.8rem; color: rgba(233,237,247,0.75); margin-bottom:16px; }
+
+  .log-list{ display:flex; flex-direction:column; gap:12px; max-height:420px; overflow-y:auto; padding-right:4px; }
+  .log-entry{ padding:16px 18px; border-radius:16px; background: var(--bg); box-shadow: var(--shadow-raised-sm); border:none; }
+  .log-entry-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px; }
+  .log-entry-date{ font-family:'JetBrains Mono', monospace; font-size:0.72rem; color: var(--brand-blue-light); }
+  .log-entry-loc{ font-family:'JetBrains Mono', monospace; font-size:0.66rem; color: var(--success); display:flex; align-items:center; gap:5px; }
+  .log-entry-text{ font-size:0.86rem; color: rgba(233,237,247,0.75); line-height:1.6; white-space:pre-wrap; }
+  .log-entry-hours{ font-size:0.7rem; color: rgba(233,237,247,0.4); margin-top:8px; font-family:'JetBrains Mono', monospace; }
+  .log-empty{ text-align:center; padding:40px 20px; color: rgba(233,237,247,0.35); font-size:0.85rem; }
+
+  .report-panel{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+  .report-info{ font-size:0.82rem; color: rgba(233,237,247,0.55); }
+  .report-info strong{ color: var(--ice); }
+  .btn-report{ padding:13px 26px; white-space:nowrap; }
+  .btn-report:disabled{ opacity:0.35; cursor:not-allowed; }
+
+  .progress-bar-wrap{ height:8px; border-radius:100px; background: var(--bg); box-shadow: var(--shadow-pressed); overflow:hidden; margin-top:12px; }
+  .progress-bar-fill{ height:100%; background: linear-gradient(90deg, var(--brand-blue-light), var(--success)); border-radius:100px; transition: width 0.6s ease; }
+  .progress-caption{ font-size:0.72rem; color: rgba(233,237,247,0.45); margin-top:8px; font-family:'JetBrains Mono', monospace; }
+
+  .batch-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:16px; }
+  .batch-card{
+    padding:22px 20px; border-radius:18px; background: var(--bg); box-shadow: var(--shadow-raised-sm); border:none;
+    cursor:pointer; transition: all 0.3s;
+  }
+  .batch-card:hover{ box-shadow: var(--shadow-raised); transform: translateY(-4px); }
+  .batch-card-id{ font-family:'JetBrains Mono', monospace; font-size:0.7rem; color: var(--brand-blue-light); letter-spacing:0.08em; }
+  .batch-card-count{ font-size:1.6rem; font-weight:700; margin:10px 0 4px; }
+  .batch-card-label{ font-size:0.78rem; color: rgba(233,237,247,0.5); }
+
+  .intern-list{ display:flex; flex-direction:column; gap:10px; }
+  .intern-row{
+    display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-radius:16px;
+    background: var(--bg); box-shadow: var(--shadow-raised-sm); border:none; cursor:pointer; transition: all 0.25s; gap:12px; flex-wrap:wrap;
+  }
+  .intern-row:hover{ box-shadow: var(--shadow-raised); }
+  .intern-row-left{ display:flex; align-items:center; gap:12px; }
+  .intern-row-avatar{ width:36px; height:36px; border-radius:50%; background: linear-gradient(135deg, var(--brand-blue-light), var(--brand-blue)); display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:600; flex-shrink:0; }
+  .intern-row-name{ font-size:0.9rem; font-weight:600; }
+  .intern-row-meta{ font-size:0.72rem; color: rgba(233,237,247,0.45); font-family:'JetBrains Mono', monospace; }
+  .intern-row-right{ display:flex; align-items:center; gap:16px; }
+  .intern-row-stat{ text-align:center; }
+  .intern-row-stat-num{ font-family:'JetBrains Mono', monospace; font-size:0.95rem; color: var(--brand-blue-light); font-weight:600; }
+  .intern-row-stat-label{ font-size:0.6rem; color: rgba(233,237,247,0.4); text-transform:uppercase; }
+
+  .breadcrumb{ display:flex; align-items:center; gap:8px; font-size:0.78rem; color: rgba(233,237,247,0.5); margin-bottom:20px; font-family:'JetBrains Mono', monospace; }
+  .breadcrumb a{ color: var(--brand-blue-light); cursor:pointer; text-decoration:none; }
+  .breadcrumb a:hover{ text-decoration:underline; }
+
+  .profile-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin-bottom:8px; }
+  @media(max-width:800px){ .profile-grid{ grid-template-columns: repeat(2,1fr); } }
+  .profile-field{ padding:14px 16px; border-radius:14px; background: var(--bg); box-shadow: var(--shadow-pressed); border:none; }
+  .profile-field-label{ font-size:0.62rem; color: rgba(233,237,247,0.4); text-transform:uppercase; letter-spacing:0.05em; }
+  .profile-field-value{ font-size:0.9rem; margin-top:4px; font-weight:500; }
+
+  .empty-state{ text-align:center; padding:50px 20px; color: rgba(233,237,247,0.4); font-size:0.88rem; }
+
+  /* ---------- evaluation form (staff) ---------- */
+  .eval-meta-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:14px; margin-bottom:22px; }
+  @media(max-width:700px){ .eval-meta-grid{ grid-template-columns:1fr; } }
+  .eval-param-table{ display:flex; flex-direction:column; gap:8px; margin-bottom:22px; border-radius:16px; border:none; }
+  .eval-param-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 16px; border-radius:14px; background: var(--bg); box-shadow: var(--shadow-pressed); flex-wrap:wrap; }
+  .eval-param-label{ font-size:0.84rem; color: rgba(233,237,247,0.8); flex:1; min-width:180px; }
+  .eval-rating-group{ display:flex; gap:6px; }
+  .eval-rating-opt{
+    font-family:'JetBrains Mono', monospace; font-size:0.66rem; padding:6px 10px; border-radius:100px;
+    border:none; background: var(--bg); box-shadow: var(--shadow-raised-sm); color: rgba(233,237,247,0.5);
+    cursor:pointer; transition: all 0.2s; white-space:nowrap;
+  }
+  .eval-rating-opt.selected{ background: var(--brand-blue-light); color:#050810; box-shadow: var(--shadow-pressed); font-weight:600; }
+  .eval-rating-opt[data-val="Needs improvement"].selected{ background: var(--danger); }
+  .eval-rating-opt[data-val="Satisfactory"].selected{ background: var(--warn); border-color: var(--warn); }
+  .eval-rating-opt[data-val="Good"].selected{ background: var(--brand-blue-light); border-color: var(--brand-blue-light); }
+  .eval-rating-opt[data-val="Excellent"].selected{ background: var(--success); border-color: var(--success); }
+
+  .eval-status-banner{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-radius:16px; margin-bottom:20px; flex-wrap:wrap; box-shadow: var(--shadow-raised-sm); }
+  .eval-status-banner.pending{ background: rgba(255,181,69,0.08); }
+  .eval-status-banner.done{ background: rgba(51,214,143,0.08); }
+
+  /* ---------- documents panel (intern) ---------- */
+  .doc-row{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px; border-radius:16px; background: var(--bg); box-shadow: var(--shadow-raised-sm); border:none; margin-bottom:14px; flex-wrap:wrap; }
+  .doc-row:last-child{ margin-bottom:0; }
+  .doc-row-title{ font-size:0.92rem; font-weight:600; }
+  .doc-row-sub{ font-size:0.78rem; color: rgba(233,237,247,0.5); margin-top:3px; }
+
+
+  @media(max-width:600px){
+    .topbar{ padding:14px 18px; }
+    #dashScreen{ padding:24px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="altruisty.html" class="topbar-logo">
+    <div class="logo-mark">A</div>
+    <div class="logo-text">ALTRUISTY<span class="sub" id="topbarSub">PORTAL</span></div>
+  </a>
+  <div class="topbar-right">
+    <a href="altruisty.html" class="back-link">← Back to site</a>
+    <div class="user-chip hidden" id="userChip">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <span id="userNameChip"></span>
+      <span class="role-badge" id="roleBadgeChip">Intern</span>
+      <button class="logout-btn" id="logoutBtn">Log out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+
+    <!-- INTERN VIEW (default) -->
+    <div id="internView">
+      <div class="modal-logo" id="modalLogo">
+        <span class="dot"></span>ALTRUISTY
+      </div>
+
+      <div id="internAuthBlock">
+        <div class="login-title" id="internAuthTitle">Intern Login</div>
+        <div class="login-sub" id="internAuthSub">Sign in to mark attendance and log your day's work.</div>
+
+        <div id="internSigninForm">
+          <label class="field-label mono">Intern Email</label>
+          <input type="email" class="field-input" id="internSigninEmail" placeholder="you@example.com" />
+          <label class="field-label mono">Password</label>
+          <input type="password" class="field-input" id="internSigninPassword" placeholder="••••••••" />
+          <button class="btn btn-primary" id="internSigninBtn">Enter Dashboard →</button>
+          <div class="form-toggle">New intern? <a id="showSignup">Create your profile</a></div>
+        </div>
+
+        <div id="internSignupForm" class="hidden">
+          <label class="field-label mono">Full Name</label>
+          <input type="text" class="field-input" id="suName" placeholder="Ada Lovelace" />
+          <label class="field-label mono">Email</label>
+          <input type="email" class="field-input" id="suEmail" placeholder="you@example.com" />
+          <label class="field-label mono">Password</label>
+          <input type="password" class="field-input" id="suPassword" placeholder="At least 8 characters" />
+          <div class="field-row">
+            <div><label class="field-label mono">College</label><input type="text" class="field-input" id="suCollege" placeholder="XYZ Institute of Tech" /></div>
+            <div><label class="field-label mono">Department</label><input type="text" class="field-input" id="suDept" placeholder="Computer Science" /></div>
+          </div>
+          <div class="field-row">
+            <div><label class="field-label mono">Duration (days)</label><input type="number" class="field-input" id="suDuration" placeholder="15" min="1" max="180" /></div>
+            <div><label class="field-label mono">Start Date</label><input type="date" class="field-input" id="suStartDate" /></div>
+          </div>
+
+          <label class="field-label mono">Your Team</label>
+          <div class="role-tabs" style="margin-bottom:16px;">
+            <button type="button" class="role-tab active" id="tabTeamLeader">I'm the Team Leader</button>
+            <button type="button" class="role-tab" id="tabTeamMember">I Have a Referral Code</button>
+          </div>
+
+          <div id="teamLeaderFields">
+            <label class="field-label mono">Number of Interns in Your Batch (max 10)</label>
+            <input type="number" class="field-input" id="suTeamSize" placeholder="e.g. 5 (max 10, including you)" min="1" max="10" />
+            <div class="modal-hint mono" style="text-align:left; margin:-4px 0 16px;">You'll get a referral code after signing up — share it with your teammates so they can join this same batch.</div>
+          </div>
+
+          <div id="teamMemberFields" class="hidden">
+            <label class="field-label mono">Referral Code</label>
+            <input type="text" class="field-input mono" id="suReferralCode" placeholder="REF-XXXXXX" style="letter-spacing:0.1em;" />
+            <div class="modal-hint mono" style="text-align:left; margin:-4px 0 16px;">Ask your team leader for this code — it only works until their batch is full.</div>
+          </div>
+
+          <button class="btn btn-primary" id="internSignupBtn">Create Profile →</button>
+          <div class="form-toggle">Already have a profile? <a id="showSignin">Sign in</a></div>
+
+          <div class="eval-status-banner done hidden" id="signupReferralResult" style="margin-top:16px; display:flex; flex-direction:column; align-items:flex-start; gap:8px;">
+            <div id="signupReferralText"></div>
+            <div class="mono" id="signupReferralValue" style="font-size:1rem; font-weight:700; letter-spacing:0.12em; background:rgba(51,214,143,0.12); padding:8px 14px; border-radius:8px; cursor:pointer;" title="Click to copy"></div>
+          </div>
+        </div>
+      </div>
+
+     
+    </div>
+
+    <!-- STAFF / ADMIN VIEW (hidden gateway) -->
+    <div id="staffAdminView" class="hidden">
+      <div class="modal-logo" id="modalLogoBack" title="Double-click to go back">
+        <span class="dot" style="background:var(--purple); box-shadow:0 0 8px var(--purple), 0 0 16px var(--purple);"></span>ALTRUISTY
+      </div>
+
+      <div class="role-tabs">
+        <button class="role-tab active" id="tabStaff">Staff</button>
+        <button class="role-tab" id="tabAdmin">Admin</button>
+      </div>
+
+      <div id="staffAuthBlock">
+        <div class="login-title">Staff Login</div>
+        <div class="login-sub">Sign in to check in, log your work, and view your assigned batches.</div>
+
+        <div id="staffPasswordForm">
+          <label class="field-label mono">Staff Email</label>
+          <input type="email" class="field-input" id="staffEmail" placeholder="staff@example.com" />
+          <label class="field-label mono">Password</label>
+          <input type="password" class="field-input" id="staffPassword" placeholder="••••••••" />
+          <button class="btn btn-primary btn-staff" id="staffLoginBtn">Enter Staff Dashboard →</button>
+          <div class="form-toggle">First time here? <a id="showStaffPasskey">Log in with your passkey</a></div>
+        </div>
+
+        <div id="staffPasskeyForm" class="hidden">
+          <label class="field-label mono">Staff Email</label>
+          <input type="email" class="field-input" id="staffPasskeyEmail" placeholder="staff@example.com" />
+          <label class="field-label mono">Passkey</label>
+          <input type="text" class="field-input mono" id="staffPasskeyInput" placeholder="XXXXX-XXXXX" style="letter-spacing:0.1em;" />
+          <button class="btn btn-primary btn-staff" id="staffPasskeyLoginBtn">Log In with Passkey →</button>
+          <div class="form-toggle">Already set a password? <a id="showStaffPassword">Sign in normally</a></div>
+        </div>
+
+      </div>
+
+      <div id="adminAuthBlock" class="hidden">
+        <div class="login-title">Admin Login</div>
+        <div class="login-sub">Access staff records, intern records, and company-wide workflow.</div>
+
+        <div id="adminPasswordForm">
+          <label class="field-label mono">Admin Email</label>
+          <input type="email" class="field-input" id="adminEmail" placeholder="admin@example.com" />
+          <label class="field-label mono">Password</label>
+          <input type="password" class="field-input" id="adminPassword" placeholder="••••••••" />
+          <button class="btn btn-primary btn-admin" id="adminLoginBtn">Enter Admin Dashboard →</button>
+          <div class="modal-hint" style="margin-top:14px;">Admin accounts are set up with a password directly — no passkey step.</div>
+        </div>
+      </div>
+
+    
+    </div>
+
+    <div class="login-error" id="loginError">Please fill in all required fields.</div>
+    <div class="login-hint" id="loginHintFooter">Connecting to your Altruisty backend...</div>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashScreen">
+  <div class="dash-greeting" id="dashGreeting">Welcome back</div>
+  <div class="dash-date mono" id="dashDate"></div>
+
+  <div class="view-tabs hidden" id="staffViewTabs">
+    <button class="view-tab active" data-view="myday" id="myDayTab">My Day</button>
+    <button class="view-tab hidden" data-view="attendance" id="attendanceMonitorTab">Attendance Monitoring</button>
+    <button class="view-tab" data-view="batches" id="batchesTabLabel">My Batches</button>
+    <button class="view-tab hidden" data-view="staffdir" id="staffDirTab">Staff Directory</button>
+    <button class="view-tab hidden" data-view="workflow" id="workflowTab">Company Workflow</button>
+  </div>
+
+  <div id="myDayView">
+    <div class="panel hidden" id="setPasswordPanel">
+      <div class="panel-title">🔐 Set Your Password</div>
+      <div class="panel-sub">You logged in with a one-time passkey. Set a permanent password now so you can sign in normally from here on.</div>
+      <div class="field-row">
+        <div><label class="field-label mono">New Password</label><input type="password" class="field-input" id="newPasswordInput" placeholder="At least 8 characters" /></div>
+        <div><label class="field-label mono">Confirm Password</label><input type="password" class="field-input" id="confirmPasswordInput" placeholder="Re-enter password" /></div>
+      </div>
+      <button class="btn btn-primary" id="setPasswordBtn" style="width:auto; padding:12px 26px;">Set Password →</button>
+      <div class="login-error" id="setPasswordError" style="text-align:left; margin-top:12px;"></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-title">📍 Location Attendance</div>
+        <div class="panel-sub">Attendance can only be marked from inside the office geofence.</div>
+
+        <div class="radar-wrap">
+          <div class="radar-ring r3 pulse" style="animation-delay:0s;"></div>
+          <div class="radar-ring r2 pulse" style="animation-delay:0.5s;"></div>
+          <div class="radar-ring r1"></div>
+          <div class="radar-center"></div>
+        </div>
+
+        <div class="attendance-status">
+          <div class="status-dot pending" id="statusDot"></div>
+          <div class="status-text">
+            <div id="statusText">Not checked in yet today</div>
+            <span class="mono" id="statusMeta">Tap below to check your location</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary attendance-btn" id="attendanceBtn">Mark Attendance</button>
+        <button class="btn btn-primary attendance-btn hidden" id="checkoutBtn" style="margin-top:10px; background: linear-gradient(90deg, #ffb545, #ff8a3d);">Check Out</button>
+        <div class="attendance-meta">Office geofence: 100m radius</div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-title">📊 Your Progress</div>
+        <div class="panel-sub">Attendance and work-log activity so far.</div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num" id="statDaysPresent">0</div><div class="stat-label">Days Present</div></div>
+          <div class="stat-box"><div class="stat-num" id="statEntries">0</div><div class="stat-label">Workdone Entries</div></div>
+          <div class="stat-box"><div class="stat-num" id="statStreak">0</div><div class="stat-label">Day Streak</div></div>
+        </div>
+        <div class="doc-row hidden" id="internshipPeriodBanner" style="margin-top:14px; flex-direction:column; align-items:flex-start; gap:6px;">
+          <div class="doc-row-title" id="internshipPeriodTitle" style="font-size:0.82rem;"></div>
+          <div class="doc-row-sub" id="internshipPeriodSub"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📝 Today's Workdone</div>
+      <div class="panel-sub">Log what you worked on today — this feeds directly into your project report.</div>
+
+      <div class="locked-note" id="workLockedNote">🔒 Mark today's attendance first to unlock the workdone log.</div>
+
+      <div class="workdone-form hidden" id="workdoneForm">
+        <div class="workdone-row">
+          <input type="text" class="field-input" id="workTitle" placeholder="Task / feature title (e.g. 'Built login API')" />
+          <input type="number" class="field-input" id="workHours" placeholder="Hours spent" min="0" max="16" step="0.5" style="max-width:150px;" />
+        </div>
+        <textarea id="workText" placeholder="Describe what you worked on today, what you completed, and any blockers..." maxlength="1000"></textarea>
+        <div class="workdone-submit-row">
+          <span class="char-count"><span id="charCount">0</span>/1000</span>
+          <button class="btn btn-primary btn-submit-work" id="submitWorkBtn">Save Workdone →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📅 Work Log History</div>
+      <div class="panel-sub">Every entry you've submitted, most recent first.</div>
+      <div class="log-list" id="logList"><div class="log-empty">No workdone entries yet.</div></div>
+    </div>
+
+    <div class="panel" id="reportPanelBlock">
+      <div class="panel-title">📄 Reports</div>
+      <div class="panel-sub">Your project report unlocks once your internship duration is complete.</div>
+
+      <div class="report-panel" style="margin-bottom:18px;">
+        <div>
+          <div class="report-info">Project report: <strong id="reportCount">0</strong> workdone entries ready to compile.</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%;"></div></div>
+          <div class="progress-caption" id="progressCaption">0 / 0 days present</div>
+        </div>
+        <button class="btn btn-primary btn-report" id="generateReportBtn" disabled>🔒 Locked</button>
+      </div>
+
+      <div class="report-panel">
+        <div class="report-info">Attendance report: full check-in history in table format.</div>
+        <button class="btn btn-primary btn-report" id="generateAttendanceReportBtn" style="background: linear-gradient(90deg, var(--success), #1fae72);">Download Attendance →</button>
+      </div>
+    </div>
+
+    <div class="panel" id="completionDocsBlock">
+      <div class="panel-title">🎓 Completion Documents</div>
+      <div class="panel-sub">Official AICTE-format documents unlock once your internship duration is complete.</div>
+
+      <div class="locked-note" id="docsLockedNote">🔒 These documents unlock once you've completed your full internship duration.</div>
+
+      <div id="docsUnlockedBlock" class="hidden">
+        <div class="doc-row">
+          <div>
+            <div class="doc-row-title">📋 Attendance Sheet (AICTE Format 10)</div>
+            <div class="doc-row-sub">Auto-generated from your geofenced check-in records.</div>
+          </div>
+          <button class="btn btn-primary btn-report" id="downloadAttendanceSheetBtn">Download →</button>
+        </div>
+        <div class="doc-row">
+          <div>
+            <div class="doc-row-title">📝 Supervisor Evaluation (AICTE Format 6)</div>
+            <div class="doc-row-sub" id="evalDocSub">Waiting for your staff supervisor to complete this evaluation.</div>
+          </div>
+          <button class="btn btn-primary btn-report" id="downloadEvaluationSheetBtn" disabled>🔒 Not yet evaluated</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="projectSubmissionBlock">
+      <div class="panel-title">🚀 Final Project Submission</div>
+      <div class="panel-sub">Submit the project you built during your internship — you can update this any time before your staff reviews it.</div>
+
+      <div class="eval-status-banner pending hidden" id="projectStatusBanner"></div>
+
+      <label class="field-label mono">Project Title</label>
+      <input type="text" class="field-input" id="projTitle" placeholder="e.g. Internship Attendance Portal" />
+      <label class="field-label mono">Description</label>
+      <textarea class="field-input" id="projDescription" style="min-height:100px; resize:vertical;" placeholder="What did you build? What does it do? What did you learn?" maxlength="2000"></textarea>
+      <div class="field-row">
+        <div><label class="field-label mono">GitHub URL (optional)</label><input type="url" class="field-input" id="projGithubUrl" placeholder="https://github.com/you/project" /></div>
+        <div><label class="field-label mono">Live Demo URL (optional)</label><input type="url" class="field-input" id="projLiveUrl" placeholder="https://your-project.com" /></div>
+      </div>
+      <label class="field-label mono">Tech Stack (optional)</label>
+      <input type="text" class="field-input" id="projTechStack" placeholder="e.g. Node.js, Express, Supabase, React" />
+
+      <button class="btn btn-primary" id="submitProjectBtn" style="width:auto; padding:12px 26px;">Submit Project →</button>
+      <div class="login-error" id="projectError" style="text-align:left; margin-top:12px;"></div>
+
+      <div class="hidden" id="projectFeedbackBlock" style="margin-top:16px;">
+        <div class="panel-sub" style="margin-bottom:8px;">Staff Feedback</div>
+        <div class="log-entry-text" id="projectFeedbackText" style="padding:14px 16px; background:var(--bg); border-radius:14px; box-shadow: var(--shadow-pressed); border:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN: ATTENDANCE MONITORING (replaces admin self-check-in) ===== -->
+  <div id="attendanceMonitorView" class="hidden">
+    <div class="panel">
+      <div class="panel-title">📡 Staff & Intern Attendance Monitoring</div>
+      <div class="panel-sub">Live view of everyone's check-ins — no self check-in for admin accounts.</div>
+      <div class="stat-row" style="grid-template-columns: repeat(3,1fr); margin-bottom:8px;">
+        <div class="stat-box"><div class="stat-num" id="amPresentToday">0</div><div class="stat-label">Present Today</div></div>
+        <div class="stat-box"><div class="stat-num" id="amTotalStaff">0</div><div class="stat-label">Total Staff</div></div>
+        <div class="stat-box"><div class="stat-num" id="amTotalInterns">0</div><div class="stat-label">Total Interns</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📋 Daily Attendance Register</div>
+      <div class="panel-sub">Generate a printable register for any date — everyone's marked Present or Absent, like a physical attendance book.</div>
+      <div class="field-row" style="align-items:flex-end;">
+        <div><label class="field-label mono">Date</label><input type="date" class="field-input" id="registerDateInput" style="margin-bottom:0;" /></div>
+        <button class="btn btn-primary" id="generateRegisterBtn" style="width:auto; padding:13px 22px; margin-bottom:0;">Generate Register →</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <span>Recent Check-Ins</span>
+        <select class="field-input" id="amRoleFilter" style="width:auto; margin-bottom:0; cursor:pointer; padding:8px 14px;">
+          <option value="all">All Roles</option>
+          <option value="staff">Staff Only</option>
+          <option value="intern">Interns Only</option>
+        </select>
+      </div>
+      <div class="panel-sub">Most recent 300 check-ins, newest first.</div>
+      <div class="intern-list" id="amRecordsList"></div>
+    </div>
+  </div>
+
+  <div id="batchesView" class="hidden">
+    <div id="batchListScreen">
+      <div class="panel">
+        <div class="panel-title">🗂️ My Batches</div>
+        <div class="panel-sub">Batches you handle. Click a batch to view its interns.</div>
+        <div class="batch-grid" id="batchGrid"></div>
+      </div>
+    </div>
+
+    <div id="internListScreen" class="hidden">
+      <div class="breadcrumb"><a id="backToBatches">My Batches</a> <span>/</span> <span id="currentBatchLabel"></span></div>
+
+      <div class="panel hidden" id="assignStaffPanel">
+        <div class="panel-title">🧑‍💼 Assigned Staff</div>
+        <div class="panel-sub">Fix which staff are responsible for this batch.</div>
+        <div class="intern-list" id="assignedStaffList" style="margin-bottom:16px;"></div>
+        <div class="field-row" style="align-items:flex-end;">
+          <div style="flex:1;">
+            <label class="field-label mono">Available Staff</label>
+            <select class="field-input" id="assignStaffSelect" style="cursor:pointer; margin-bottom:0;"></select>
+          </div>
+          <button class="btn btn-primary" id="assignStaffBtn" style="width:auto; padding:13px 22px; margin-bottom:0;">Assign →</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">👥 Interns in this batch</div>
+        <div class="panel-sub">Click an intern to view their profile and full workdone log.</div>
+        <div class="intern-list" id="internList"></div>
+      </div>
+    </div>
+
+    <div id="internProfileScreen" class="hidden">
+      <div class="breadcrumb">
+        <a id="backToBatches2">My Batches</a> <span>/</span>
+        <a id="backToInternList"></a> <span>/</span>
+        <span id="currentInternLabel"></span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🎓 Intern Profile</div>
+        <div class="profile-grid">
+          <div class="profile-field"><div class="profile-field-label">Name</div><div class="profile-field-value" id="pfName">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">Email</div><div class="profile-field-value" id="pfEmail">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">College</div><div class="profile-field-value" id="pfCollege">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">Department</div><div class="profile-field-value" id="pfDept">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">Batch ID</div><div class="profile-field-value" id="pfBatch">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">Duration</div><div class="profile-field-value" id="pfDuration">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">End Date</div><div class="profile-field-value" id="pfEndDate">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">Days Remaining</div><div class="profile-field-value" id="pfDaysRemaining">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">Days Present</div><div class="profile-field-value" id="pfDaysPresent">—</div></div>
+          <div class="profile-field"><div class="profile-field-label">Workdone Entries</div><div class="profile-field-value" id="pfEntries">—</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📅 Workflow / Work Log</div>
+        <div class="panel-sub">Every workdone entry this intern has submitted.</div>
+        <div class="log-list" id="internWorkLog"><div class="log-empty">No entries.</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📝 Evaluate Intern — AICTE Format 6</div>
+        <div class="panel-sub">Rate the intern's behavior. Once saved, this becomes downloadable by the intern near internship completion.</div>
+
+        <div class="eval-status-banner pending" id="evalStatusBanner">Not yet evaluated.</div>
+
+        <div class="eval-meta-grid">
+          <div>
+            <label class="field-label mono">Supervisor Name</label>
+            <input type="text" class="field-input" id="evalSupervisorName" placeholder="Your name" style="margin-bottom:0;" />
+          </div>
+          <div>
+            <label class="field-label mono">Supervisor Title</label>
+            <input type="text" class="field-input" id="evalSupervisorTitle" placeholder="e.g. Senior Mentor" style="margin-bottom:0;" />
+          </div>
+        </div>
+
+        <label class="field-label mono">Behavior Parameters</label>
+        <div class="eval-param-table" id="evalParamTable"></div>
+
+        <label class="field-label mono">Overall Performance</label>
+        <div class="eval-rating-group" id="evalOverallGroup" style="margin-bottom:20px;"></div>
+
+        <label class="field-label mono">Additional Comments</label>
+        <textarea class="field-input" id="evalComments" style="min-height:90px; resize:vertical;" placeholder="Any additional remarks..."></textarea>
+
+        <button class="btn btn-primary" id="saveEvaluationBtn" style="margin-top:16px; width:auto; padding:13px 28px;">Save Evaluation →</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🚀 Final Project</div>
+        <div class="panel-sub">Review and correct the intern's submitted final project.</div>
+        <div id="projReviewEmpty" class="log-empty hidden">This intern hasn't submitted a final project yet.</div>
+
+        <div id="projReviewContent" class="hidden">
+          <div class="profile-grid" style="grid-template-columns: 1fr; margin-bottom:20px;">
+            <div class="profile-field">
+              <div class="profile-field-label">Title</div>
+              <div class="profile-field-value" id="projReviewTitle">—</div>
+            </div>
+          </div>
+          <div class="log-entry-text" id="projReviewDescription" style="padding:14px 16px; background:var(--bg); border-radius:14px; box-shadow: var(--shadow-pressed); border:none; margin-bottom:16px;"></div>
+          <div class="roadmap-legend" style="justify-content:flex-start; margin-bottom:20px;" id="projReviewLinks"></div>
+
+          <label class="field-label mono">Review Status</label>
+          <div class="eval-rating-group" id="projReviewStatusGroup" style="margin-bottom:20px;"></div>
+
+          <label class="field-label mono">Feedback for Intern</label>
+          <textarea class="field-input" id="projReviewFeedback" style="min-height:90px; resize:vertical;" placeholder="What should they fix or improve? Or, if approved, any final notes."></textarea>
+
+          <button class="btn btn-primary" id="saveProjectReviewBtn" style="margin-top:16px; width:auto; padding:13px 28px;">Save Review →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN: STAFF DIRECTORY ===== -->
+  <div id="staffDirView" class="hidden">
+    <div class="panel">
+      <div class="panel-title">➕ Create Staff or Admin Account</div>
+      <div class="panel-sub" id="createUserSub">Staff accounts aren't self-signup — create them here. We generate a one-time passkey for staff instead of a password; give it to the new hire so they can log in and set their own password. Admin accounts use a real password from the start — no passkey.</div>
+
+      <div class="field-row">
+        <div><label class="field-label mono">Full Name</label><input type="text" class="field-input" id="createUserName" placeholder="Jordan Mentor" /></div>
+        <div><label class="field-label mono">Role</label>
+          <select class="field-input" id="createUserRole" style="cursor:pointer;">
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label mono">Email</label>
+      <input type="email" class="field-input" id="createUserEmail" placeholder="jordan@example.com" />
+
+      <div id="createUserPasswordField" class="hidden">
+        <label class="field-label mono">Password</label>
+        <input type="password" class="field-input" id="createUserPassword" placeholder="At least 8 characters" />
+        <div class="modal-hint mono" style="text-align:left; margin:-4px 0 16px;">Admin accounts require a password here — passkey login is staff-only.</div>
+      </div>
+
+      <label class="field-label mono">Title (optional, staff only)</label>
+      <input type="text" class="field-input" id="createUserTitle" placeholder="e.g. Senior Mentor" />
+      <button class="btn btn-primary" id="createUserBtn" style="width:auto; padding:12px 26px;">Generate Passkey & Create Account →</button>
+      <div class="login-error" id="createUserError" style="text-align:left; margin-top:12px;"></div>
+
+      <div class="eval-status-banner done hidden" id="createUserPasskeyResult" style="margin-top:16px; display:flex; flex-direction:column; align-items:flex-start; gap:8px;">
+        <div id="createUserPasskeyText"></div>
+        <div class="mono" id="createUserPasskeyValue" style="font-size:1rem; font-weight:700; letter-spacing:0.12em; background:rgba(51,214,143,0.12); padding:8px 14px; border-radius:8px; cursor:pointer;" title="Click to copy"></div>
+        <div style="font-size:0.72rem; color:rgba(233,237,247,0.5);" id="createUserPasskeyNote">⚠️ This passkey is shown once and can't be retrieved again — copy it now.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">⬇️ Export Data</div>
+      <div class="panel-sub">Download intern and staff details as separate CSV files.</div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="exportInternsCsvBtn" style="width:auto; padding:12px 22px;">Download Interns CSV →</button>
+        <button class="btn btn-primary" id="exportStaffCsvBtn" style="width:auto; padding:12px 22px; background: linear-gradient(90deg, #a78bff, var(--purple));">Download Staff CSV →</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🧑‍💼 Staff Directory</div>
+      <div class="panel-sub">Every staff member, with their own attendance and work activity.</div>
+      <div class="intern-list" id="staffDirList"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN: COMPANY WORKFLOW ===== -->
+  <div id="workflowView" class="hidden">
+    <div class="panel">
+      <div class="panel-title">🏢 Company-Wide Internship Workflow</div>
+      <div class="panel-sub">A live snapshot of every intern's position in the Training → Internship → Certification pipeline, based on days present versus their assigned duration.</div>
+
+      <div class="stat-row" style="grid-template-columns: repeat(4,1fr); margin-bottom:8px;">
+        <div class="stat-box"><div class="stat-num" id="wfTotalInterns">0</div><div class="stat-label">Total Interns</div></div>
+        <div class="stat-box"><div class="stat-num" id="wfTotalStaff">0</div><div class="stat-label">Total Staff</div></div>
+        <div class="stat-box"><div class="stat-num" id="wfTotalBatches">0</div><div class="stat-label">Active Batches</div></div>
+        <div class="stat-box"><div class="stat-num" id="wfCompleted">0</div><div class="stat-label">Completed</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Pipeline Stages</div>
+      <div class="panel-sub">Every intern bucketed by progress: Stage 1 (Training, &lt;1/3 through), Stage 2 (Internship, mid-duration), Stage 3 (Certification-ready, duration complete).</div>
+      <div class="batch-grid" id="workflowStages"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Batch Breakdown</div>
+      <div class="panel-sub">Every batch across the company, with completion rate.</div>
+      <div class="intern-list" id="workflowBatchList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — point this at wherever your backend is running.
+   If you deploy the backend somewhere other than localhost:3000,
+   change this one line and nothing else needs to change.
+============================================================ */
+/* ============================================================
+   CONFIG — empty string means "same origin as this page". Since the
+   backend now serves this HTML file directly (one server, one port),
+   API calls just go to relative paths like /auth/login. If you ever
+   split the frontend back out to a separate host, set this back to
+   a full URL like 'http://localhost:3000'.
+============================================================ */
+const API_BASE = '';
+
+const TOKEN_KEY = 'altruisty_access_token';
+const REFRESH_KEY = 'altruisty_refresh_token';
+
+let currentUser = null;       // { id, name, email, role }
+let internProfile = null;     // { college, department, batchCode, durationDays, ... } — intern only
+let userData = { attendance: [], workdone: [] }; // normalized, same shape the report builders expect
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function formatDate(ds){
+  const d = new Date(ds + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+/**
+ * Internship end date = start date + duration (in days), plain calendar
+ * arithmetic — e.g. start 2026-07-15 with a 31-day duration lands on
+ * 2026-08-15. Returns { endDateStr, daysRemaining } so callers can both
+ * display the date and know how urgent it is.
+ */
+function computeEndDate(startDateStr, durationDays){
+  if(!startDateStr || !durationDays) return null;
+  const start = new Date(startDateStr + 'T00:00:00');
+  const end = new Date(start);
+  end.setDate(end.getDate() + durationDays);
+  const endDateStr = end.toISOString().slice(0,10);
+  const today = new Date(todayStr() + 'T00:00:00');
+  const msPerDay = 24*60*60*1000;
+  const daysRemaining = Math.round((end - today) / msPerDay);
+  return { endDateStr, daysRemaining };
+}
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : str;
+  return div.innerHTML;
+}
+
+/* ============================================================
+   TOKEN STORAGE — kept in localStorage so a page refresh doesn't
+   log you out. Cleared on logout.
+============================================================ */
+function getAccessToken(){ return localStorage.getItem(TOKEN_KEY); }
+function getRefreshToken(){ return localStorage.getItem(REFRESH_KEY); }
+function setTokens(accessToken, refreshToken){
+  localStorage.setItem(TOKEN_KEY, accessToken);
+  if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
+}
+function clearTokens(){
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_KEY);
+}
+
+/* ============================================================
+   API HELPER — every backend call goes through this. Automatically
+   attaches the Authorization header, and if a request comes back 401
+   (expired token), tries ONE silent refresh before giving up.
+============================================================ */
+async function apiFetch(path, options = {}, isRetry = false){
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+  const token = getAccessToken();
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  let res;
+  try{
+    res = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+  } catch (networkErr) {
+    throw new Error(
+      `Could not reach the backend at ${API_BASE}. Is it running (npm run dev)? (${networkErr.message})`
+    );
+  }
+
+  if (res.status === 401 && !isRetry && getRefreshToken()){
+    const refreshed = await tryRefreshToken();
+    if (refreshed) return apiFetch(path, options, true);
+  }
+
+  let data = null;
+  try { data = await res.json(); } catch { /* some responses have no body */ }
+
+  if (!res.ok){
+    const err = new Error((data && data.error) || `Request failed (${res.status})`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+async function tryRefreshToken(){
+  try{
+    const res = await fetch(API_BASE + '/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: getRefreshToken() }),
+    });
+    if (!res.ok) { clearTokens(); return false; }
+    const data = await res.json();
+    setTokens(data.accessToken, data.refreshToken);
+    return true;
+  } catch {
+    clearTokens();
+    return false;
+  }
+}
+
+/* ============================================================
+   NORMALIZATION — the backend returns snake_case rows; the report
+   builders further down expect the same shape the old prototype used
+   (date/time/distance for attendance, date/title/hours/text/loggedAt
+   for workdone). Normalizing once on fetch means the report-generation
+   code below didn't need to be rewritten.
+============================================================ */
+function normalizeAttendance(rows){
+  return rows.map(r => ({
+    date: r.date,
+    time: new Date(r.check_in_time).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' }),
+    distance: r.distance_m,
+    checkOutTime: r.check_out_time ? new Date(r.check_out_time).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' }) : null,
+    checkOutDistance: r.check_out_distance_m,
+  }));
+}
+function normalizeWorkdone(rows){
+  return rows.map(r => ({
+    date: r.date,
+    title: r.title || 'Untitled task',
+    hours: r.hours,
+    text: r.description,
+    loggedAt: new Date(r.created_at).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' }),
+  }));
+}
+
+/* ============================================================
+   ROLE TABS + DOUBLE-CLICK GATEWAY (pure UI, unchanged from before)
+============================================================ */
+const internView = document.getElementById('internView');
+const staffAdminView = document.getElementById('staffAdminView');
+const tabStaff = document.getElementById('tabStaff');
+const tabAdmin = document.getElementById('tabAdmin');
+const staffAuthBlock = document.getElementById('staffAuthBlock');
+const adminAuthBlock = document.getElementById('adminAuthBlock');
+const loginError = document.getElementById('loginError');
+
+function showLoginError(message){
+  loginError.textContent = message;
+  loginError.style.display = 'block';
+}
+function hideLoginError(){ loginError.style.display = 'none'; }
+
+function swapToStaffAdmin(){
+  internView.classList.add('hidden');
+  staffAdminView.classList.remove('hidden');
+  hideLoginError();
+}
+function swapToIntern(){
+  staffAdminView.classList.add('hidden');
+  internView.classList.remove('hidden');
+  hideLoginError();
+}
+document.getElementById('modalLogo').addEventListener('dblclick', swapToStaffAdmin);
+document.getElementById('modalLogoBack').addEventListener('dblclick', swapToIntern);
+
+tabStaff.addEventListener('click', ()=>{
+  tabStaff.classList.add('active'); tabAdmin.classList.remove('active');
+  staffAuthBlock.classList.remove('hidden'); adminAuthBlock.classList.add('hidden');
+  hideLoginError();
+});
+tabAdmin.addEventListener('click', ()=>{
+  tabAdmin.classList.add('active'); tabStaff.classList.remove('active');
+  adminAuthBlock.classList.remove('hidden'); staffAuthBlock.classList.add('hidden');
+  hideLoginError();
+});
+
+document.getElementById('showSignup').addEventListener('click', ()=>{
+  document.getElementById('internSigninForm').classList.add('hidden');
+  document.getElementById('internSignupForm').classList.remove('hidden');
+});
+document.getElementById('showSignin').addEventListener('click', ()=>{
+  document.getElementById('internSignupForm').classList.add('hidden');
+  document.getElementById('internSigninForm').classList.remove('hidden');
+});
+
+const tabTeamLeader = document.getElementById('tabTeamLeader');
+const tabTeamMember = document.getElementById('tabTeamMember');
+tabTeamLeader.addEventListener('click', ()=>{
+  tabTeamLeader.classList.add('active'); tabTeamMember.classList.remove('active');
+  document.getElementById('teamLeaderFields').classList.remove('hidden');
+  document.getElementById('teamMemberFields').classList.add('hidden');
+});
+tabTeamMember.addEventListener('click', ()=>{
+  tabTeamMember.classList.add('active'); tabTeamLeader.classList.remove('active');
+  document.getElementById('teamMemberFields').classList.remove('hidden');
+  document.getElementById('teamLeaderFields').classList.add('hidden');
+});
+
+document.getElementById('showStaffPasskey').addEventListener('click', ()=>{
+  document.getElementById('staffPasswordForm').classList.add('hidden');
+  document.getElementById('staffPasskeyForm').classList.remove('hidden');
+});
+document.getElementById('showStaffPassword').addEventListener('click', ()=>{
+  document.getElementById('staffPasskeyForm').classList.add('hidden');
+  document.getElementById('staffPasswordForm').classList.remove('hidden');
+});
+
+/* ============================================================
+   AUTH — real signup/login against the backend now.
+============================================================ */
+document.getElementById('internSignupBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('suName').value.trim();
+  const email = document.getElementById('suEmail').value.trim();
+  const password = document.getElementById('suPassword').value;
+  const college = document.getElementById('suCollege').value.trim();
+  const department = document.getElementById('suDept').value.trim();
+  const durationDays = parseInt(document.getElementById('suDuration').value);
+  const startDate = document.getElementById('suStartDate').value;
+  const isLeader = tabTeamLeader.classList.contains('active');
+  const teamSize = isLeader ? parseInt(document.getElementById('suTeamSize').value) : undefined;
+  const referralCode = isLeader ? undefined : document.getElementById('suReferralCode').value.trim();
+
+  if(!name || !email || !password || password.length < 8 || !college || !department || !durationDays || !startDate){
+    showLoginError('Please fill in every field — password needs at least 8 characters.');
+    return;
+  }
+  if(durationDays < 1 || durationDays > 180){
+    showLoginError('Internship duration must be between 1 and 180 days.');
+    return;
+  }
+  if(isLeader && (!teamSize || teamSize < 1 || teamSize > 10)){
+    showLoginError('Batch size must be between 1 and 10 interns.');
+    return;
+  }
+  if(!isLeader && !referralCode){
+    showLoginError('Please enter your team\'s referral code.');
+    return;
+  }
+  hideLoginError();
+
+  const btn = document.getElementById('internSignupBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Creating profile...'; btn.disabled = true;
+
+  try{
+    const payload = { name, email, password, college, department, durationDays, startDate };
+    if(isLeader) payload.teamSize = teamSize; else payload.referralCode = referralCode;
+
+    const res = await apiFetch('/auth/signup', { method: 'POST', body: JSON.stringify(payload) });
+    setTokens(res.accessToken, res.refreshToken);
+
+    if(res.referralCode){
+      // Team leader — show the code before continuing, since this is the
+      // only time it's displayed in the UI (though staff/admin can still
+      // see it later in the batches view).
+      btn.classList.add('hidden');
+      const resultEl = document.getElementById('signupReferralResult');
+      document.getElementById('signupReferralText').textContent =
+        `✓ Profile created. Share this referral code with your ${res.teamSize - 1} teammate${res.teamSize - 1 === 1 ? '' : 's'} so they can join your batch:`;
+      const valueEl = document.getElementById('signupReferralValue');
+      valueEl.textContent = res.referralCode;
+      valueEl.onclick = ()=>{
+        navigator.clipboard.writeText(res.referralCode).then(()=>{
+          const orig = valueEl.textContent;
+          valueEl.textContent = 'Copied ✓';
+          setTimeout(()=>{ valueEl.textContent = orig; }, 1200);
+        });
+      };
+      resultEl.classList.remove('hidden');
+
+      const continueBtn = document.createElement('button');
+      continueBtn.className = 'btn btn-primary';
+      continueBtn.style.marginTop = '12px';
+      continueBtn.textContent = 'Continue to Dashboard →';
+      continueBtn.onclick = () => loadMeAndEnter();
+      resultEl.appendChild(continueBtn);
+    } else {
+      await loadMeAndEnter();
+    }
+  } catch (err) {
+    showLoginError(err.message);
+  } finally {
+    btn.textContent = original; btn.disabled = false;
+  }
+});
+
+document.getElementById('internSigninBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('internSigninEmail').value.trim();
+  const password = document.getElementById('internSigninPassword').value;
+  if(!email || !password){
+    showLoginError('Please enter your email and password.');
+    return;
+  }
+  hideLoginError();
+  await doLogin(email, password, 'intern');
+});
+
+document.getElementById('staffLoginBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('staffEmail').value.trim();
+  const password = document.getElementById('staffPassword').value;
+  if(!email || !password){
+    showLoginError('Please enter your email and password.');
+    return;
+  }
+  hideLoginError();
+  await doLogin(email, password, 'staff');
+});
+
+document.getElementById('adminLoginBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  if(!email || !password){
+    showLoginError('Please enter your email and password.');
+    return;
+  }
+  hideLoginError();
+  await doLogin(email, password, 'admin');
+});
+
+document.getElementById('staffPasskeyLoginBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('staffPasskeyEmail').value.trim();
+  const passkey = document.getElementById('staffPasskeyInput').value.trim();
+  if(!email || !passkey){
+    showLoginError('Please enter your email and passkey.');
+    return;
+  }
+  hideLoginError();
+  await doPasskeyLogin(email, passkey, 'staff');
+});
+
+/* Friendly copy for "you used the wrong login form" — points the person
+   at the form that actually matches their account. */
+function roleMismatchMessage(actualRole){
+  if(actualRole === 'staff') return 'This is a staff account. Please use the Staff Login to access the staff dashboard.';
+  if(actualRole === 'admin') return 'This is an admin account. Please use the Admin Login to access the admin dashboard.';
+  if(actualRole === 'intern') return 'This is an intern account. Please use the Intern Login to access the intern dashboard.';
+  return 'This account cannot sign in through this form.';
+}
+
+async function doPasskeyLogin(email, passkey, expectedRole){
+  try{
+    const res = await apiFetch('/auth/login-passkey', {
+      method: 'POST',
+      body: JSON.stringify({ email, passkey }),
+    });
+    if(expectedRole && res.user.role !== expectedRole){
+      clearTokens();
+      showLoginError(roleMismatchMessage(res.user.role));
+      return;
+    }
+    setTokens(res.accessToken, res.refreshToken);
+    await loadMeAndEnter();
+  } catch (err) {
+    showLoginError(err.message);
+  }
+}
+
+async function doLogin(email, password, expectedRole){
+  try{
+    const res = await apiFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    if(expectedRole && res.user.role !== expectedRole){
+      clearTokens();
+      showLoginError(roleMismatchMessage(res.user.role));
+      return;
+    }
+    setTokens(res.accessToken, res.refreshToken);
+    await loadMeAndEnter();
+  } catch (err) {
+    showLoginError(err.message);
+  }
+}
+
+async function loadMeAndEnter(){
+  const me = await apiFetch('/me');
+  currentUser = { id: me.id, name: me.name, email: me.email, role: me.role, hasPassword: me.has_password };
+
+  if (me.role === 'intern' && me.intern_profiles){
+    const p = Array.isArray(me.intern_profiles) ? me.intern_profiles[0] : me.intern_profiles;
+    internProfile = {
+      college: p.college,
+      dept: p.department,
+      batch: p.batches ? p.batches.batch_code : '',
+      duration: p.duration_days,
+      startDate: p.start_date,
+    };
+  } else {
+    internProfile = null;
+  }
+
+  const [attRows, workRows] = await Promise.all([
+    apiFetch('/attendance/me'),
+    apiFetch('/workdone/me'),
+  ]);
+  userData = { attendance: normalizeAttendance(attRows), workdone: normalizeWorkdone(workRows) };
+
+  enterDashboard();
+}
+
+document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+  try { await apiFetch('/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
+  clearTokens();
+  currentUser = null; internProfile = null;
+  userData = { attendance: [], workdone: [] };
+  document.getElementById('dashScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('userChip').classList.add('hidden');
+  swapToIntern();
+  tabStaff.click();
+  document.getElementById('staffPasskeyForm').classList.add('hidden');
+  document.getElementById('staffPasswordForm').classList.remove('hidden');
+  tabTeamLeader.click();
+  document.getElementById('signupReferralResult').classList.add('hidden');
+  document.getElementById('signupReferralResult').innerHTML =
+    '<div id="signupReferralText"></div><div class="mono" id="signupReferralValue" style="font-size:1rem; font-weight:700; letter-spacing:0.12em; background:rgba(51,214,143,0.12); padding:8px 14px; border-radius:8px; cursor:pointer;" title="Click to copy"></div>';
+  document.getElementById('internSignupBtn').classList.remove('hidden');
+  ['internSigninEmail','internSigninPassword','suName','suEmail','suPassword','suCollege','suDept','suDuration','suStartDate','suTeamSize','suReferralCode','staffEmail','staffPassword','adminEmail','adminPassword','staffPasskeyEmail','staffPasskeyInput','newPasswordInput','confirmPasswordInput'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+});
+
+/* Try to resume a session on page load if a token is already stored */
+(async function attemptResume(){
+  if (!getAccessToken()) return;
+  try {
+    await loadMeAndEnter();
+  } catch {
+    clearTokens();
+  }
+})();
+
+/* ============================================================
+   ENTER DASHBOARD
+============================================================ */
+function enterDashboard(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashScreen').style.display = 'block';
+  const chip = document.getElementById('userChip');
+  chip.classList.remove('hidden');
+
+  document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('userNameChip').textContent = currentUser.name;
+  const roleLabel = currentUser.role === 'admin' ? 'Admin' : currentUser.role === 'staff' ? 'Staff' : 'Intern';
+  document.getElementById('roleBadgeChip').textContent = roleLabel;
+  document.getElementById('dashGreeting').textContent = 'Welcome back, ' + currentUser.name.split(' ')[0];
+  document.getElementById('dashDate').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  document.getElementById('topbarSub').textContent = roleLabel.toUpperCase() + ' PORTAL';
+
+  const setPasswordPanel = document.getElementById('setPasswordPanel');
+  if(currentUser.role !== 'intern' && currentUser.hasPassword === false){
+    setPasswordPanel.classList.remove('hidden');
+  } else {
+    setPasswordPanel.classList.add('hidden');
+  }
+
+  const reportPanelBlock = document.getElementById('reportPanelBlock');
+  const staffViewTabs = document.getElementById('staffViewTabs');
+  const staffDirTab = document.getElementById('staffDirTab');
+  const workflowTab = document.getElementById('workflowTab');
+  const batchesTabLabel = document.getElementById('batchesTabLabel');
+  const myDayTab = document.getElementById('myDayTab');
+  const attendanceMonitorTab = document.getElementById('attendanceMonitorTab');
+
+  if(currentUser.role === 'staff' || currentUser.role === 'admin'){
+    staffViewTabs.classList.remove('hidden');
+    reportPanelBlock.classList.add('hidden');
+    document.getElementById('completionDocsBlock').classList.add('hidden');
+    document.getElementById('projectSubmissionBlock').classList.add('hidden');
+
+    if(currentUser.role === 'admin'){
+      staffDirTab.classList.remove('hidden');
+      workflowTab.classList.remove('hidden');
+      batchesTabLabel.textContent = 'All Batches';
+      // Admin doesn't mark their own attendance from this panel anymore —
+      // they monitor everyone else's instead.
+      myDayTab.classList.add('hidden');
+      attendanceMonitorTab.classList.remove('hidden');
+      switchStaffView('attendance');
+    } else {
+      staffDirTab.classList.add('hidden');
+      workflowTab.classList.add('hidden');
+      batchesTabLabel.textContent = 'My Batches';
+      myDayTab.classList.remove('hidden');
+      attendanceMonitorTab.classList.add('hidden');
+      switchStaffView('myday');
+    }
+
+    refreshBatchGrid();
+  } else {
+    staffViewTabs.classList.add('hidden');
+    reportPanelBlock.classList.remove('hidden');
+    document.getElementById('completionDocsBlock').classList.remove('hidden');
+    document.getElementById('projectSubmissionBlock').classList.remove('hidden');
+    refreshProjectPanel();
+    document.getElementById('myDayView').classList.remove('hidden');
+    document.getElementById('attendanceMonitorView').classList.add('hidden');
+    document.getElementById('batchesView').classList.add('hidden');
+    document.getElementById('staffDirView').classList.add('hidden');
+    document.getElementById('workflowView').classList.add('hidden');
+  }
+
+  refreshAttendanceUI();
+  refreshStats();
+  refreshWorkdoneLock();
+  refreshLogList();
+  refreshReportGate();
+  refreshDocumentsGate();
+  refreshInternshipPeriodBanner();
+}
+
+/* ============================================================
+   INTERNSHIP PERIOD — end date computed from start date + duration.
+   Shown to the intern themself as a running deadline reminder.
+============================================================ */
+function refreshInternshipPeriodBanner(){
+  const banner = document.getElementById('internshipPeriodBanner');
+  if(currentUser.role !== 'intern' || !internProfile || !internProfile.startDate){
+    banner.classList.add('hidden');
+    return;
+  }
+
+  const result = computeEndDate(internProfile.startDate, internProfile.duration);
+  if(!result){ banner.classList.add('hidden'); return; }
+
+  banner.classList.remove('hidden');
+  document.getElementById('internshipPeriodTitle').textContent =
+    `Internship period: ${formatDate(internProfile.startDate)} → ${formatDate(result.endDateStr)}`;
+
+  const subEl = document.getElementById('internshipPeriodSub');
+  if(result.daysRemaining > 3){
+    subEl.textContent = `${result.daysRemaining} days left — complete all assigned tasks before this date.`;
+    subEl.style.color = '';
+  } else if(result.daysRemaining > 0){
+    subEl.textContent = `Only ${result.daysRemaining} day${result.daysRemaining===1?'':'s'} left — finish up any remaining tasks now.`;
+    subEl.style.color = 'var(--warn)';
+  } else if(result.daysRemaining === 0){
+    subEl.textContent = 'Today is your final day — make sure everything is submitted.';
+    subEl.style.color = 'var(--warn)';
+  } else {
+    subEl.textContent = `Internship period ended ${Math.abs(result.daysRemaining)} day${Math.abs(result.daysRemaining)===1?'':'s'} ago.`;
+    subEl.style.color = 'var(--danger)';
+  }
+}
+
+document.querySelectorAll('.view-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=> switchStaffView(tab.dataset.view));
+});
+function switchStaffView(view){
+  document.querySelectorAll('.view-tab').forEach(t=> t.classList.toggle('active', t.dataset.view === view));
+  document.getElementById('myDayView').classList.toggle('hidden', view !== 'myday');
+  document.getElementById('attendanceMonitorView').classList.toggle('hidden', view !== 'attendance');
+  document.getElementById('batchesView').classList.toggle('hidden', view !== 'batches');
+  document.getElementById('staffDirView').classList.toggle('hidden', view !== 'staffdir');
+  document.getElementById('workflowView').classList.toggle('hidden', view !== 'workflow');
+
+  if(view === 'batches'){
+    document.getElementById('batchListScreen').classList.remove('hidden');
+    document.getElementById('internListScreen').classList.add('hidden');
+    document.getElementById('internProfileScreen').classList.add('hidden');
+  }
+  if(view === 'attendance') refreshAttendanceMonitor();
+  if(view === 'staffdir') refreshStaffDirectory();
+  if(view === 'workflow') refreshCompanyWorkflow();
+}
+
+/* ============================================================
+   SET PASSWORD — for staff/admin accounts that logged in via passkey
+============================================================ */
+document.getElementById('setPasswordBtn').addEventListener('click', async ()=>{
+  const password = document.getElementById('newPasswordInput').value;
+  const confirm = document.getElementById('confirmPasswordInput').value;
+  const errEl = document.getElementById('setPasswordError');
+  errEl.style.display = 'none';
+
+  if(!password || password.length < 8){
+    errEl.textContent = 'Password must be at least 8 characters.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if(password !== confirm){
+    errEl.textContent = 'Passwords do not match.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('setPasswordBtn');
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Saving...';
+
+  try{
+    await apiFetch('/me/set-password', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+    currentUser.hasPassword = true;
+    document.getElementById('setPasswordPanel').classList.add('hidden');
+    document.getElementById('newPasswordInput').value = '';
+    document.getElementById('confirmPasswordInput').value = '';
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+});
+
+/* ============================================================
+   ATTENDANCE (real geolocation → real backend geofence check)
+============================================================ */
+const attendanceBtn = document.getElementById('attendanceBtn');
+const checkoutBtn = document.getElementById('checkoutBtn');
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const statusMeta = document.getElementById('statusMeta');
+
+function hasCheckedInToday(){ return userData.attendance.some(a => a.date === todayStr()); }
+function todaysEntry(){ return userData.attendance.find(a => a.date === todayStr()); }
+
+function refreshAttendanceUI(){
+  const entry = todaysEntry();
+
+  if(entry && entry.checkOutTime){
+    statusDot.className = 'status-dot success';
+    statusText.innerHTML = 'Day complete <span class="mono">in at ' + entry.time + ' · out at ' + entry.checkOutTime + '</span>';
+    attendanceBtn.classList.add('hidden');
+    checkoutBtn.classList.remove('hidden');
+    checkoutBtn.textContent = '✓ Checked Out';
+    checkoutBtn.disabled = true;
+  } else if(entry){
+    statusDot.className = 'status-dot success';
+    statusText.innerHTML = 'Checked in today <span class="mono">at ' + entry.time + '</span>';
+    attendanceBtn.classList.add('hidden');
+    checkoutBtn.classList.remove('hidden');
+    checkoutBtn.textContent = 'Check Out';
+    checkoutBtn.disabled = false;
+  } else {
+    statusDot.className = 'status-dot pending';
+    statusText.textContent = 'Not checked in yet today';
+    statusMeta.textContent = 'Tap below to check your location';
+    attendanceBtn.classList.remove('hidden');
+    attendanceBtn.textContent = 'Mark Attendance';
+    attendanceBtn.disabled = false;
+    checkoutBtn.classList.add('hidden');
+  }
+}
+
+attendanceBtn.addEventListener('click', ()=>{
+  if(!navigator.geolocation){
+    statusDot.className = 'status-dot fail';
+    statusText.textContent = 'Geolocation not supported on this device.';
+    return;
+  }
+  statusDot.className = 'status-dot checking';
+  statusText.textContent = 'Checking your location...';
+  attendanceBtn.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(async (pos)=>{
+    const { latitude, longitude } = pos.coords;
+    try{
+      await apiFetch('/attendance/check-in', {
+        method: 'POST',
+        body: JSON.stringify({ lat: latitude, lng: longitude }),
+      });
+      const attRows = await apiFetch('/attendance/me');
+      userData.attendance = normalizeAttendance(attRows);
+      refreshAttendanceUI(); refreshStats(); refreshWorkdoneLock(); refreshReportGate(); refreshDocumentsGate();
+    } catch (err) {
+      if (err.status === 403 && err.data){
+        statusDot.className = 'status-dot fail';
+        statusText.textContent = 'You are outside the office zone.';
+        statusMeta.textContent = err.data.distanceM + 'm away · allowed radius is ' + err.data.allowedRadiusM + 'm';
+      } else if (err.status === 409){
+        // already checked in today — just refresh from server
+        const attRows = await apiFetch('/attendance/me');
+        userData.attendance = normalizeAttendance(attRows);
+        refreshAttendanceUI();
+        return;
+      } else {
+        statusDot.className = 'status-dot fail';
+        statusText.textContent = 'Could not record attendance.';
+        statusMeta.textContent = err.message;
+      }
+      attendanceBtn.disabled = false; attendanceBtn.textContent = 'Try Again';
+    }
+  }, (err)=>{
+    statusDot.className = 'status-dot fail';
+    statusText.textContent = 'Could not get your location.';
+    statusMeta.textContent = err.message || 'Location permission denied';
+    attendanceBtn.disabled = false; attendanceBtn.textContent = 'Try Again';
+  }, { enableHighAccuracy:true, timeout:12000 });
+});
+
+checkoutBtn.addEventListener('click', ()=>{
+  if(!navigator.geolocation){
+    statusDot.className = 'status-dot fail';
+    statusText.textContent = 'Geolocation not supported on this device.';
+    return;
+  }
+  statusDot.className = 'status-dot checking';
+  statusText.textContent = 'Checking your location...';
+  checkoutBtn.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(async (pos)=>{
+    const { latitude, longitude } = pos.coords;
+    try{
+      await apiFetch('/attendance/check-out', {
+        method: 'POST',
+        body: JSON.stringify({ lat: latitude, lng: longitude }),
+      });
+      const attRows = await apiFetch('/attendance/me');
+      userData.attendance = normalizeAttendance(attRows);
+      refreshAttendanceUI();
+    } catch (err) {
+      if (err.status === 403 && err.data){
+        statusDot.className = 'status-dot fail';
+        statusText.textContent = 'You are outside the office zone.';
+        statusMeta.textContent = err.data.distanceM + 'm away · allowed radius is ' + err.data.allowedRadiusM + 'm';
+      } else if (err.status === 409){
+        const attRows = await apiFetch('/attendance/me');
+        userData.attendance = normalizeAttendance(attRows);
+        refreshAttendanceUI();
+        return;
+      } else {
+        statusDot.className = 'status-dot fail';
+        statusText.textContent = 'Could not record checkout.';
+        statusMeta.textContent = err.message;
+      }
+      checkoutBtn.disabled = false; checkoutBtn.textContent = 'Try Again';
+    }
+  }, (err)=>{
+    statusDot.className = 'status-dot fail';
+    statusText.textContent = 'Could not get your location.';
+    statusMeta.textContent = err.message || 'Location permission denied';
+    checkoutBtn.disabled = false; checkoutBtn.textContent = 'Try Again';
+  }, { enableHighAccuracy:true, timeout:12000 });
+});
+
+/* ============================================================
+   STATS
+============================================================ */
+function refreshStats(){
+  document.getElementById('statDaysPresent').textContent = userData.attendance.length;
+  document.getElementById('statEntries').textContent = userData.workdone.length;
+  const dates = new Set(userData.attendance.map(a => a.date));
+  let streak = 0; let cursor = new Date();
+  while(true){
+    const ds = cursor.toISOString().slice(0,10);
+    if(dates.has(ds)){ streak++; cursor.setDate(cursor.getDate()-1); } else break;
+  }
+  document.getElementById('statStreak').textContent = streak;
+}
+
+/* ============================================================
+   WORKDONE
+============================================================ */
+const workLockedNote = document.getElementById('workLockedNote');
+const workdoneForm = document.getElementById('workdoneForm');
+const workText = document.getElementById('workText');
+const charCount = document.getElementById('charCount');
+const submitWorkBtn = document.getElementById('submitWorkBtn');
+
+function refreshWorkdoneLock(){
+  if(hasCheckedInToday()){
+    workLockedNote.classList.add('hidden');
+    workdoneForm.classList.remove('hidden');
+  } else {
+    workLockedNote.classList.remove('hidden');
+    workdoneForm.classList.add('hidden');
+  }
+}
+workText.addEventListener('input', ()=>{ charCount.textContent = workText.value.length; });
+
+submitWorkBtn.addEventListener('click', async ()=>{
+  const title = document.getElementById('workTitle').value.trim();
+  const hours = document.getElementById('workHours').value;
+  const text = workText.value.trim();
+  if(!text){
+    workText.style.borderColor = 'rgba(255,95,109,0.6)';
+    setTimeout(()=>{ workText.style.borderColor = ''; }, 1500);
+    return;
+  }
+
+  submitWorkBtn.disabled = true;
+  try{
+    await apiFetch('/workdone', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: title || undefined,
+        hours: hours ? parseFloat(hours) : undefined,
+        description: text,
+      }),
+    });
+    const workRows = await apiFetch('/workdone/me');
+    userData.workdone = normalizeWorkdone(workRows);
+
+    document.getElementById('workTitle').value = ''; document.getElementById('workHours').value = ''; workText.value = ''; charCount.textContent = '0';
+    refreshStats(); refreshLogList(); refreshReportGate();
+
+    const original = submitWorkBtn.textContent;
+    submitWorkBtn.textContent = '✓ Saved';
+    setTimeout(()=>{ submitWorkBtn.textContent = original; }, 1400);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    submitWorkBtn.disabled = false;
+  }
+});
+
+function refreshLogList(){
+  const listEl = document.getElementById('logList');
+  if(userData.workdone.length === 0){
+    listEl.innerHTML = '<div class="log-empty">No workdone entries yet.</div>';
+    return;
+  }
+  const sorted = [...userData.workdone].sort((a,b)=> (a.date+a.loggedAt < b.date+b.loggedAt ? 1 : -1));
+  listEl.innerHTML = sorted.map(entry => {
+    const att = userData.attendance.find(a => a.date === entry.date);
+    const locTag = att ? `<span class="log-entry-loc">📍 On-site</span>` : '';
+    const hoursTag = entry.hours ? `${entry.hours}h logged` : '';
+    return `<div class="log-entry">
+      <div class="log-entry-head"><span class="log-entry-date">${formatDate(entry.date)} — ${escapeHtml(entry.title)}</span>${locTag}</div>
+      <div class="log-entry-text">${escapeHtml(entry.text)}</div>
+      ${hoursTag ? `<div class="log-entry-hours">${hoursTag}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   REPORT GATE
+============================================================ */
+function refreshReportGate(){
+  if(currentUser.role !== 'intern' || !internProfile) return;
+
+  const daysPresent = userData.attendance.length;
+  const duration = internProfile.duration || 0;
+  const pct = duration > 0 ? Math.min(100, Math.round((daysPresent/duration)*100)) : 0;
+
+  document.getElementById('reportCount').textContent = userData.workdone.length;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCaption').textContent = `${daysPresent} / ${duration} days present`;
+
+  const btn = document.getElementById('generateReportBtn');
+  if(daysPresent >= duration && duration > 0){
+    btn.disabled = false;
+    btn.textContent = 'Generate Report →';
+  } else {
+    btn.disabled = true;
+    const remaining = Math.max(0, duration - daysPresent);
+    btn.textContent = `🔒 Unlocks in ${remaining} day${remaining===1?'':'s'}`;
+  }
+}
+
+async function refreshDocumentsGate(){
+  if(currentUser.role !== 'intern' || !internProfile) return;
+
+  const daysPresent = userData.attendance.length;
+  const duration = internProfile.duration || 0;
+  const unlocked = duration > 0 && daysPresent >= duration;
+
+  const lockedNote = document.getElementById('docsLockedNote');
+  const unlockedBlock = document.getElementById('docsUnlockedBlock');
+
+  if(!unlocked){
+    lockedNote.classList.remove('hidden');
+    unlockedBlock.classList.add('hidden');
+    return;
+  }
+  lockedNote.classList.add('hidden');
+  unlockedBlock.classList.remove('hidden');
+
+  const evalSub = document.getElementById('evalDocSub');
+  const evalBtn = document.getElementById('downloadEvaluationSheetBtn');
+
+  let evaluation = null;
+  try {
+    evaluation = await apiFetch('/evaluations/' + currentUser.id);
+  } catch { /* 404 = not evaluated yet, expected */ }
+
+  if(evaluation && evaluation.submitted){
+    evalSub.textContent = `Evaluated by ${evaluation.supervisor ? evaluation.supervisor.name : 'staff'} on ${formatDate(evaluation.submitted_at.slice(0,10))}.`;
+    evalBtn.disabled = false;
+    evalBtn.textContent = 'Download →';
+  } else {
+    evalSub.textContent = 'Waiting for your staff supervisor to complete this evaluation.';
+    evalBtn.disabled = true;
+    evalBtn.textContent = '🔒 Not yet evaluated';
+  }
+}
+
+async function authorizeDocument(type){
+  await apiFetch('/documents/authorize', {
+    method: 'POST',
+    body: JSON.stringify({ type }),
+  });
+}
+
+document.getElementById('generateReportBtn').addEventListener('click', async ()=>{
+  const daysPresent = userData.attendance.length;
+  const duration = internProfile.duration || 0;
+  if(daysPresent < duration){
+    alert(`Your report unlocks after ${duration} days of attendance. You currently have ${daysPresent}.`);
+    return;
+  }
+  if(userData.workdone.length === 0){
+    alert('No workdone entries yet — log at least one day before generating a report.');
+    return;
+  }
+  try{
+    await authorizeDocument('project_report');
+    openProjectReport(currentUser, internProfile, userData);
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+document.getElementById('generateAttendanceReportBtn').addEventListener('click', async ()=>{
+  if(userData.attendance.length === 0){
+    alert('No attendance records yet.');
+    return;
+  }
+  try{
+    await authorizeDocument('attendance_report');
+    openAttendanceReport(currentUser, internProfile, userData);
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+/* ============================================================
+   PROJECT REPORT (workdone) — unchanged from the prototype, just
+   fed by real data now.
+============================================================ */
+function openProjectReport(user, profile, data){
+  const sorted = [...data.workdone].sort((a,b)=> a.date < b.date ? -1 : 1);
+  const totalHours = sorted.reduce((sum, e) => sum + (e.hours || 0), 0);
+  const dateRange = sorted.length ? `${formatDate(sorted[0].date)} – ${formatDate(sorted[sorted.length-1].date)}` : '';
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Internship Report — ${escapeHtml(user.name)}</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Space Grotesk',sans-serif;color:#1a1f2e;background:#fff;padding:60px 70px;max-width:900px;margin:0 auto;}
+  .report-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1e6fd9;padding-bottom:24px;margin-bottom:32px;}
+  .brand{font-weight:700;font-size:1.3rem;color:#0a1a3e;} .brand .sub{display:block;font-size:0.7rem;font-weight:400;color:#6b7280;margin-top:2px;}
+  .report-meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:#6b7280;}
+  h1{font-size:1.8rem;margin-bottom:6px;color:#0a1a3e;} .subtitle{color:#6b7280;font-size:0.95rem;margin-bottom:8px;}
+  .profile-line{font-size:0.82rem;color:#6b7280;margin-bottom:32px;}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px;}
+  .summary-box{padding:16px;border:1px solid #e5e7eb;border-radius:10px;text-align:center;}
+  .summary-num{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:600;color:#1e6fd9;}
+  .summary-label{font-size:0.68rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-top:4px;}
+  .entry{padding:18px 0;border-bottom:1px solid #e5e7eb;}
+  .entry-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;flex-wrap:wrap;gap:8px;}
+  .entry-date{font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#1e6fd9;font-weight:600;}
+  .entry-title{font-weight:600;font-size:1rem;} .entry-tags{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#6b7280;}
+  .entry-text{font-size:0.9rem;color:#374151;line-height:1.6;white-space:pre-wrap;}
+  .footer{margin-top:50px;padding-top:20px;border-top:1px solid #e5e7eb;font-size:0.72rem;color:#9ca3af;text-align:center;}
+  @media print{ body{padding:30px 40px;} .no-print{display:none;} }
+  .print-btn{position:fixed;top:20px;right:20px;padding:10px 20px;background:#1e6fd9;color:#fff;border:none;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;cursor:pointer;}
+  </style></head><body>
+  <button class="print-btn no-print" onclick="window.print()">Download / Print PDF</button>
+  <div class="report-header">
+    <div class="brand">ALTRUISTY<span class="sub">Innovation Pvt Ltd</span></div>
+    <div class="report-meta">Generated ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}<br>Report Period: ${dateRange}</div>
+  </div>
+  <h1>Internship Project Report</h1>
+  <div class="subtitle">${escapeHtml(user.name)} · ${escapeHtml(user.email)}</div>
+  <div class="profile-line">${escapeHtml(profile?.college||'')} · ${escapeHtml(profile?.dept||'')} · Batch ${escapeHtml(profile?.batch||'')} · Duration: ${profile?.duration||'—'} days</div>
+  <div class="summary-grid">
+    <div class="summary-box"><div class="summary-num">${sorted.length}</div><div class="summary-label">Total Entries</div></div>
+    <div class="summary-box"><div class="summary-num">${data.attendance.length}</div><div class="summary-label">Days Present</div></div>
+    <div class="summary-box"><div class="summary-num">${totalHours}</div><div class="summary-label">Hours Logged</div></div>
+    <div class="summary-box"><div class="summary-num">${new Set(sorted.map(e=>e.date)).size}</div><div class="summary-label">Unique Work Days</div></div>
+  </div>
+  ${sorted.map(entry => {
+    const att = data.attendance.find(a => a.date === entry.date);
+    return `<div class="entry"><div class="entry-head"><span class="entry-date">${formatDate(entry.date)}</span><span class="entry-title">${escapeHtml(entry.title)}</span><span class="entry-tags">${entry.hours?entry.hours+'h · ':''}${att?'On-site':'Attendance not on record'}</span></div><div class="entry-text">${escapeHtml(entry.text)}</div></div>`;
+  }).join('')}
+  <div class="footer">Altruisty Innovation Pvt Ltd · example.com · Auto-compiled from intern-submitted workdone entries. Internship duration: ${profile?.duration||'—'} days.</div>
+  </body></html>`;
+
+  const blob = new Blob([html], { type:'text/html' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+/* ============================================================
+   ATTENDANCE REPORT (table format) — unchanged, real data now.
+============================================================ */
+function openAttendanceReport(user, profile, data){
+  const sorted = [...data.attendance].sort((a,b)=> a.date < b.date ? -1 : 1);
+  const total = sorted.length;
+
+  const rows = sorted.map((a,i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td>${formatDate(a.date)}</td>
+      <td>${escapeHtml(a.time)}</td>
+      <td>${a.checkOutTime ? escapeHtml(a.checkOutTime) : '—'}</td>
+      <td><span class="status-pill">On-site ✓</span></td>
+    </tr>`).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Attendance Report — ${escapeHtml(user.name)}</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Space Grotesk',sans-serif;color:#1a1f2e;background:#fff;padding:60px 70px;max-width:900px;margin:0 auto;}
+  .report-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #33d68f;padding-bottom:24px;margin-bottom:32px;}
+  .brand{font-weight:700;font-size:1.3rem;color:#0a1a3e;} .brand .sub{display:block;font-size:0.7rem;font-weight:400;color:#6b7280;margin-top:2px;}
+  .report-meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:#6b7280;}
+  h1{font-size:1.8rem;margin-bottom:6px;color:#0a1a3e;} .subtitle{color:#6b7280;font-size:0.95rem;margin-bottom:8px;}
+  .profile-line{font-size:0.82rem;color:#6b7280;margin-bottom:32px;}
+  .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px;}
+  .summary-box{padding:16px;border:1px solid #e5e7eb;border-radius:10px;text-align:center;}
+  .summary-num{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:600;color:#33d68f;}
+  .summary-label{font-size:0.68rem;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-top:4px;}
+  table{ width:100%; border-collapse:collapse; font-size:0.85rem; }
+  th{ text-align:left; padding:12px 14px; background:#f3f4f6; font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.05em; color:#4b5563; border-bottom:2px solid #e5e7eb; }
+  td{ padding:12px 14px; border-bottom:1px solid #e5e7eb; }
+  tr:nth-child(even){ background:#fafbfc; }
+  .status-pill{ background:#e6fbf1; color:#0d9f5f; padding:3px 10px; border-radius:100px; font-size:0.72rem; font-weight:600; }
+  .footer{margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb;font-size:0.72rem;color:#9ca3af;text-align:center;}
+  @media print{ body{padding:30px 40px;} .no-print{display:none;} }
+  .print-btn{position:fixed;top:20px;right:20px;padding:10px 20px;background:#33d68f;color:#fff;border:none;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;cursor:pointer;}
+  </style></head><body>
+  <button class="print-btn no-print" onclick="window.print()">Download / Print PDF</button>
+  <div class="report-header">
+    <div class="brand">ALTRUISTY<span class="sub">Innovation Pvt Ltd</span></div>
+    <div class="report-meta">Generated ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>
+  </div>
+  <h1>Attendance Report</h1>
+  <div class="subtitle">${escapeHtml(user.name)} · ${escapeHtml(user.email)}</div>
+  <div class="profile-line">${profile ? escapeHtml(profile.college||'')+' · '+escapeHtml(profile.dept||'')+' · Batch '+escapeHtml(profile.batch||'') : ''}</div>
+  <div class="summary-grid">
+    <div class="summary-box"><div class="summary-num">${total}</div><div class="summary-label">Total Days Present</div></div>
+    <div class="summary-box"><div class="summary-num">${profile?.duration||'—'}</div><div class="summary-label">Internship Duration</div></div>
+    <div class="summary-box"><div class="summary-num">${sorted.length ? formatDate(sorted[0].date) : '—'}</div><div class="summary-label">First Check-In</div></div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Date</th><th>Check-In Time</th><th>Check-Out Time</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="footer">Altruisty Innovation Pvt Ltd · example.com · Auto-compiled from geofenced attendance records.</div>
+  </body></html>`;
+
+  const blob = new Blob([html], { type:'text/html' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+/* ============================================================
+   COMPLETION DOCUMENTS
+============================================================ */
+document.getElementById('downloadAttendanceSheetBtn').addEventListener('click', async ()=>{
+  if(userData.attendance.length === 0){
+    alert('No attendance records yet.');
+    return;
+  }
+  try{
+    await authorizeDocument('attendance_sheet');
+    openAttendanceSheetDocument(currentUser, internProfile, userData);
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+document.getElementById('downloadEvaluationSheetBtn').addEventListener('click', async ()=>{
+  let evaluation = null;
+  try { evaluation = await apiFetch('/evaluations/' + currentUser.id); } catch { /* not evaluated */ }
+  if(!evaluation || !evaluation.submitted){
+    alert('Your staff supervisor has not completed your evaluation yet.');
+    return;
+  }
+  try{
+    await authorizeDocument('evaluation_sheet');
+    openEvaluationSheetDocument(currentUser, internProfile, {
+      ratings: evaluation.ratings,
+      overall: evaluation.overall,
+      comments: evaluation.comments,
+      supervisorName: evaluation.supervisor ? evaluation.supervisor.name : 'Staff Supervisor',
+      date: evaluation.submitted_at ? evaluation.submitted_at.slice(0,10) : todayStr(),
+    });
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+/* ============================================================
+   INTERN: FINAL PROJECT SUBMISSION
+============================================================ */
+const PROJECT_STATUS_LABELS = { submitted: 'Submitted — awaiting review', needs_revision: 'Needs revision', approved: 'Approved ✓' };
+
+async function refreshProjectPanel(){
+  let project = null;
+  try { project = await apiFetch('/projects/me'); } catch { /* none submitted yet */ }
+
+  const banner = document.getElementById('projectStatusBanner');
+  const feedbackBlock = document.getElementById('projectFeedbackBlock');
+  const submitBtn = document.getElementById('submitProjectBtn');
+
+  if(project){
+    document.getElementById('projTitle').value = project.title;
+    document.getElementById('projDescription').value = project.description;
+    document.getElementById('projGithubUrl').value = project.github_url || '';
+    document.getElementById('projLiveUrl').value = project.live_url || '';
+    document.getElementById('projTechStack').value = project.tech_stack || '';
+
+    banner.classList.remove('hidden');
+    banner.className = project.status === 'approved' ? 'eval-status-banner done' : 'eval-status-banner pending';
+    banner.textContent = `${PROJECT_STATUS_LABELS[project.status]} · last updated ${formatDate(project.updated_at.slice(0,10))}`;
+    submitBtn.textContent = 'Update Project →';
+
+    if(project.staff_feedback){
+      feedbackBlock.classList.remove('hidden');
+      document.getElementById('projectFeedbackText').textContent = project.staff_feedback;
+    } else {
+      feedbackBlock.classList.add('hidden');
+    }
+  } else {
+    banner.classList.add('hidden');
+    feedbackBlock.classList.add('hidden');
+    submitBtn.textContent = 'Submit Project →';
+  }
+}
+
+document.getElementById('submitProjectBtn').addEventListener('click', async ()=>{
+  const title = document.getElementById('projTitle').value.trim();
+  const description = document.getElementById('projDescription').value.trim();
+  const githubUrl = document.getElementById('projGithubUrl').value.trim();
+  const liveUrl = document.getElementById('projLiveUrl').value.trim();
+  const techStack = document.getElementById('projTechStack').value.trim();
+
+  const errEl = document.getElementById('projectError');
+  errEl.style.display = 'none';
+
+  if(!title || !description){
+    errEl.textContent = 'Please fill in at least a title and description.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('submitProjectBtn');
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Saving...';
+
+  try{
+    await apiFetch('/projects', {
+      method: 'POST',
+      body: JSON.stringify({ title, description, githubUrl, liveUrl, techStack }),
+    });
+    await refreshProjectPanel();
+    btn.textContent = '✓ Saved';
+    setTimeout(()=>{ btn.textContent = original; }, 1400);
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+    btn.textContent = original;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* AICTE Format 10 — Attendance Sheet, calendar-grid style. Unchanged. */
+function openAttendanceSheetDocument(user, profile, data){
+  const sorted = [...data.attendance].sort((a,b)=> a.date < b.date ? -1 : 1);
+  const presentDates = new Set(sorted.map(a => a.date));
+  const startDate = sorted.length ? new Date(sorted[0].date + 'T00:00:00') : new Date();
+  const endDate = sorted.length ? new Date(sorted[sorted.length-1].date + 'T00:00:00') : new Date();
+
+  const months = [];
+  let cursor = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+  const endCursor = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
+  while(cursor <= endCursor){
+    months.push({ year: cursor.getFullYear(), month: cursor.getMonth() });
+    cursor.setMonth(cursor.getMonth()+1);
+  }
+  if(months.length === 0) months.push({ year: startDate.getFullYear(), month: startDate.getMonth() });
+
+  const initials = user.name.split(' ').map(w=>w.charAt(0).toUpperCase()).join('').slice(0,3);
+
+  function buildMonthGrid(year, month){
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const monthLabel = new Date(year, month, 1).toLocaleDateString('en-US', { month:'long', year:'numeric' });
+    let cells = '';
+    for(let d=1; d<=daysInMonth; d++){
+      const dateObj = new Date(year, month, d);
+      const ds = dateObj.toISOString().slice(0,10);
+      const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+      const inRange = dateObj >= startDate && dateObj <= endDate;
+      let mark = '';
+      let cls = 'att-cell';
+      if(presentDates.has(ds)){
+        mark = initials;
+        cls += ' att-present';
+      } else if(isWeekend){
+        mark = 'H';
+        cls += ' att-holiday';
+      } else if(inRange){
+        mark = 'A';
+        cls += ' att-absent';
+      }
+      cells += `<td class="${cls}">${mark}</td>`;
+    }
+    return `
+      <div class="att-month-block">
+        <div class="att-month-label">${monthLabel}</div>
+        <table class="att-grid"><tbody><tr>${cells}</tr></tbody></table>
+      </div>`;
+  }
+
+  const monthBlocks = months.map(m => buildMonthGrid(m.year, m.month)).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Attendance Sheet — ${escapeHtml(user.name)}</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Space Grotesk',sans-serif;color:#1a1f2e;background:#fff;padding:50px 60px;max-width:960px;margin:0 auto;}
+  .report-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1e6fd9;padding-bottom:20px;margin-bottom:26px;}
+  .brand{font-weight:700;font-size:1.2rem;color:#0a1a3e;} .brand .sub{display:block;font-size:0.68rem;font-weight:400;color:#6b7280;margin-top:2px;}
+  .report-meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#6b7280;}
+  h1{font-size:1.5rem;margin-bottom:4px;color:#0a1a3e;}
+  .format-tag{font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:#1e6fd9; letter-spacing:0.05em; margin-bottom:18px;}
+  .info-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:10px 30px; margin-bottom:28px; font-size:0.85rem; }
+  .info-row{ display:flex; justify-content:space-between; border-bottom:1px dotted #d1d5db; padding-bottom:6px; }
+  .info-label{ color:#6b7280; font-family:'JetBrains Mono',monospace; font-size:0.7rem; text-transform:uppercase; }
+  .info-value{ font-weight:600; }
+  .att-month-block{ margin-bottom:24px; }
+  .att-month-label{ font-family:'JetBrains Mono',monospace; font-size:0.78rem; font-weight:600; color:#0a1a3e; margin-bottom:8px; }
+  .att-grid{ border-collapse:collapse; width:100%; table-layout:fixed; }
+  .att-cell{ border:1px solid #e5e7eb; text-align:center; font-size:0.68rem; font-family:'JetBrains Mono',monospace; height:30px; width:28px; }
+  .att-present{ background:#e6fbf1; color:#0d9f5f; font-weight:700; }
+  .att-absent{ background:#fdeceb; color:#dc2626; font-weight:700; }
+  .att-holiday{ background:#fff4e0; color:#c2790a; }
+  .legend{ display:flex; gap:20px; margin-top:6px; margin-bottom:30px; font-size:0.72rem; color:#6b7280; }
+  .legend-item{ display:flex; align-items:center; gap:6px; }
+  .legend-swatch{ width:12px; height:12px; border-radius:3px; }
+  .sign-row{ display:flex; justify-content:space-between; margin-top:60px; padding-top:20px; border-top:1px solid #e5e7eb; }
+  .sign-block{ text-align:center; font-size:0.78rem; color:#6b7280; width:260px; }
+  .sign-line{ border-top:1px solid #9ca3af; margin-top:44px; padding-top:8px; }
+  .note{ font-size:0.72rem; color:#9ca3af; margin-top:24px; line-height:1.6; }
+  @media print{ body{padding:24px 30px;} .no-print{display:none;} }
+  .print-btn{position:fixed;top:20px;right:20px;padding:10px 20px;background:#1e6fd9;color:#fff;border:none;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;cursor:pointer;}
+  </style></head><body>
+  <button class="print-btn no-print" onclick="window.print()">Download / Print PDF</button>
+
+  <div class="report-header">
+    <div class="brand">ALTRUISTY<span class="sub">Innovation Pvt Ltd</span></div>
+    <div class="report-meta">Generated ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>
+  </div>
+
+  <div class="format-tag">AICTE FORMAT 10 — ATTENDANCE SHEET</div>
+  <h1>Attendance Sheet</h1>
+
+  <div class="info-grid">
+    <div class="info-row"><span class="info-label">Student Name</span><span class="info-value">${escapeHtml(user.name)}</span></div>
+    <div class="info-row"><span class="info-label">Email</span><span class="info-value">${escapeHtml(user.email)}</span></div>
+    <div class="info-row"><span class="info-label">College</span><span class="info-value">${escapeHtml(profile?.college || '—')}</span></div>
+    <div class="info-row"><span class="info-label">Department</span><span class="info-value">${escapeHtml(profile?.dept || '—')}</span></div>
+    <div class="info-row"><span class="info-label">Batch</span><span class="info-value">${escapeHtml(profile?.batch || '—')}</span></div>
+    <div class="info-row"><span class="info-label">Duration</span><span class="info-value">${profile?.duration || '—'} days</span></div>
+    <div class="info-row"><span class="info-label">Commencement</span><span class="info-value">${sorted.length ? formatDate(sorted[0].date) : '—'}</span></div>
+    <div class="info-row"><span class="info-label">Completion</span><span class="info-value">${sorted.length ? formatDate(sorted[sorted.length-1].date) : '—'}</span></div>
+  </div>
+
+  ${monthBlocks}
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-swatch" style="background:#e6fbf1;"></span>Present (${initials})</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#fff4e0;"></span>Holiday / Weekend</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#fdeceb;"></span>Absent (A)</div>
+  </div>
+
+  <div class="sign-row">
+    <div class="sign-block"><div class="sign-line">Signature of the Student</div></div>
+    <div class="sign-block"><div class="sign-line">Signature of Company Internship Supervisor (with seal)</div></div>
+  </div>
+
+  <div class="note">Note: This attendance sheet was auto-compiled from geofenced check-in records. "A" marks a weekday within the internship period with no recorded check-in. Weekends are marked as holidays.</div>
+
+  <div class="note" style="margin-top:30px; text-align:center;">Altruisty Innovation Pvt Ltd · example.com</div>
+  </body></html>`;
+
+  const blob = new Blob([html], { type:'text/html' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+/* AICTE Format 6 — Supervisor Evaluation of Intern. Unchanged. */
+function openEvaluationSheetDocument(user, profile, evaluation){
+  const rows = EVAL_PARAMS.map(p => {
+    const rating = evaluation.ratings[p] || '—';
+    return `<tr><td>${escapeHtml(p)}</td><td class="rating-cell rating-${rating.replace(/_/g,'-')}">${escapeHtml(rating.replace(/_/g,' '))}</td></tr>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Evaluation — ${escapeHtml(user.name)}</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Space Grotesk',sans-serif;color:#1a1f2e;background:#fff;padding:50px 60px;max-width:900px;margin:0 auto;}
+  .report-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #7b5cff;padding-bottom:20px;margin-bottom:26px;}
+  .brand{font-weight:700;font-size:1.2rem;color:#0a1a3e;} .brand .sub{display:block;font-size:0.68rem;font-weight:400;color:#6b7280;margin-top:2px;}
+  .report-meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#6b7280;}
+  .format-tag{font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:#7b5cff; letter-spacing:0.05em; margin-bottom:18px;}
+  h1{font-size:1.5rem;margin-bottom:20px;color:#0a1a3e;}
+  .info-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:10px 30px; margin-bottom:28px; font-size:0.85rem; }
+  .info-row{ display:flex; justify-content:space-between; border-bottom:1px dotted #d1d5db; padding-bottom:6px; }
+  .info-label{ color:#6b7280; font-family:'JetBrains Mono',monospace; font-size:0.7rem; text-transform:uppercase; }
+  .info-value{ font-weight:600; }
+  table{ width:100%; border-collapse:collapse; font-size:0.85rem; margin-bottom:28px; }
+  th{ text-align:left; padding:10px 14px; background:#f3f4f6; font-family:'JetBrains Mono',monospace; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.05em; color:#4b5563; border-bottom:2px solid #e5e7eb; }
+  td{ padding:10px 14px; border-bottom:1px solid #e5e7eb; }
+  tr:nth-child(even){ background:#fafbfc; }
+  .rating-cell{ font-weight:600; text-align:right; text-transform:capitalize; }
+  .rating-needs-improvement{ color:#dc2626; }
+  .rating-satisfactory{ color:#c2790a; }
+  .rating-good{ color:#1e6fd9; }
+  .rating-excellent{ color:#0d9f5f; }
+  .overall-box{ padding:18px 20px; border-radius:10px; background:#f5f3ff; border:1px solid #ddd6fe; margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; }
+  .overall-label{ font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:#6b7280; text-transform:uppercase; }
+  .overall-value{ font-size:1.2rem; font-weight:700; color:#7b5cff; text-transform:capitalize; }
+  .comments-box{ padding:16px 18px; border-radius:10px; background:#fafafa; border:1px solid #e5e7eb; font-size:0.88rem; color:#374151; line-height:1.6; margin-bottom:30px; white-space:pre-wrap; }
+  .sign-row{ display:flex; justify-content:space-between; margin-top:40px; padding-top:20px; border-top:1px solid #e5e7eb; }
+  .sign-block{ text-align:center; font-size:0.78rem; color:#6b7280; width:260px; }
+  .sign-line{ border-top:1px solid #9ca3af; margin-top:44px; padding-top:8px; }
+  .note{ font-size:0.72rem; color:#9ca3af; margin-top:30px; text-align:center; }
+  @media print{ body{padding:24px 30px;} .no-print{display:none;} }
+  .print-btn{position:fixed;top:20px;right:20px;padding:10px 20px;background:#7b5cff;color:#fff;border:none;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;cursor:pointer;}
+  </style></head><body>
+  <button class="print-btn no-print" onclick="window.print()">Download / Print PDF</button>
+
+  <div class="report-header">
+    <div class="brand">ALTRUISTY<span class="sub">Innovation Pvt Ltd</span></div>
+    <div class="report-meta">Generated ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>
+  </div>
+
+  <div class="format-tag">AICTE FORMAT 6 — SUPERVISOR EVALUATION OF INTERN</div>
+  <h1>Supervisor Evaluation</h1>
+
+  <div class="info-grid">
+    <div class="info-row"><span class="info-label">Student Name</span><span class="info-value">${escapeHtml(user.name)}</span></div>
+    <div class="info-row"><span class="info-label">Evaluation Date</span><span class="info-value">${formatDate(evaluation.date)}</span></div>
+    <div class="info-row"><span class="info-label">Work Supervisor</span><span class="info-value">${escapeHtml(evaluation.supervisorName)}</span></div>
+    <div class="info-row"><span class="info-label">Company / Organization</span><span class="info-value">Altruisty Innovation Pvt Ltd</span></div>
+    <div class="info-row"><span class="info-label">Batch</span><span class="info-value">${escapeHtml(profile?.batch || '—')}</span></div>
+  </div>
+
+  <table>
+    <thead><tr><th>Behavior Parameter</th><th style="text-align:right;">Rating</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+
+  <div class="overall-box">
+    <span class="overall-label">Overall Performance</span>
+    <span class="overall-value">${escapeHtml(evaluation.overall.replace(/_/g,' '))}</span>
+  </div>
+
+  ${evaluation.comments ? `<div class="comments-box">${escapeHtml(evaluation.comments)}</div>` : ''}
+
+  <div class="sign-row">
+    <div class="sign-block"><div class="sign-line">Signature of Industry Supervisor</div></div>
+    <div class="sign-block"><div class="sign-line">HR Manager</div></div>
+  </div>
+
+  <div class="note">Altruisty Innovation Pvt Ltd · example.com · This evaluation was completed by the intern's assigned staff supervisor within the intern portal.</div>
+  </body></html>`;
+
+  const blob = new Blob([html], { type:'text/html' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+/* ============================================================
+   STAFF/ADMIN: BATCHES
+============================================================ */
+async function refreshBatchGrid(){
+  const grid = document.getElementById('batchGrid');
+  grid.innerHTML = '<div class="empty-state">Loading batches...</div>';
+
+  let batches;
+  try { batches = await apiFetch('/batches'); }
+  catch (err) { grid.innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`; return; }
+
+  if(batches.length === 0){
+    grid.innerHTML = '<div class="empty-state">No batches yet. Batches appear once interns sign up.</div>';
+    return;
+  }
+
+  grid.innerHTML = batches.map(b => `
+    <div class="batch-card" data-batch-id="${b.id}" data-batch-code="${escapeHtml(b.batchCode)}">
+      <div class="batch-card-id">${escapeHtml(b.batchCode)}</div>
+      <div class="batch-card-count">${b.internCount}${b.teamSize ? '/' + b.teamSize : ''}</div>
+      <div class="batch-card-label">Intern${b.internCount===1?'':'s'}</div>
+      ${b.referralCode ? `<div class="mono" style="font-size:0.62rem; color:rgba(233,237,247,0.4); margin-top:6px;">${escapeHtml(b.referralCode)}</div>` : ''}
+      <div class="batch-timing" data-timing-for="${b.id}">${renderBatchTimingDisplay(b)}</div>
+    </div>`).join('');
+
+  grid.querySelectorAll('.batch-card').forEach(card=>{
+    card.addEventListener('click', (e)=>{
+      if(e.target.closest('.batch-edit-timing-link') || e.target.closest('.batch-timing-form')) return;
+      openBatch(card.dataset.batchId, card.dataset.batchCode);
+    });
+  });
+
+  grid.querySelectorAll('.batch-edit-timing-link').forEach(link=>{
+    link.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const container = document.querySelector(`[data-timing-for="${link.dataset.batchId}"]`);
+      container.innerHTML = `
+        <div class="batch-timing-form" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+          <input type="time" class="field-input" style="margin-bottom:0; padding:8px 10px; font-size:0.78rem;" value="${link.dataset.start}" data-timing-start />
+          <input type="time" class="field-input" style="margin-bottom:0; padding:8px 10px; font-size:0.78rem;" value="${link.dataset.end}" data-timing-end />
+          <button class="btn btn-primary" style="padding:8px; font-size:0.72rem;" data-save-timing="${link.dataset.batchId}">Save Timing →</button>
+        </div>`;
+      container.querySelector('[data-save-timing]').addEventListener('click', async (evt)=>{
+        evt.stopPropagation();
+        const startTime = container.querySelector('[data-timing-start]').value;
+        const endTime = container.querySelector('[data-timing-end]').value;
+        if(!startTime || !endTime){ alert('Please set both a start and end time.'); return; }
+        try{
+          await apiFetch('/admin/batches/' + link.dataset.batchId + '/timing', {
+            method: 'PATCH',
+            body: JSON.stringify({ startTime, endTime }),
+          });
+          await refreshBatchGrid();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+  });
+}
+
+function formatTime12h(t){
+  if(!t) return null;
+  const [hh, mm] = t.split(':');
+  const h = parseInt(hh, 10);
+  const period = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${mm} ${period}`;
+}
+
+function renderBatchTimingDisplay(b){
+  const timingText = (b.startTime && b.endTime)
+    ? `🕒 ${formatTime12h(b.startTime)} – ${formatTime12h(b.endTime)}`
+    : '🕒 Timing not set';
+  const timingColor = (b.startTime && b.endTime) ? 'var(--success)' : 'rgba(233,237,247,0.35)';
+  const editLink = currentUser.role === 'admin'
+    ? `<a class="batch-edit-timing-link mono" data-batch-id="${b.id}" data-start="${b.startTime || ''}" data-end="${b.endTime || ''}" style="display:block; font-size:0.62rem; color:var(--brand-blue-light); cursor:pointer; text-decoration:underline; margin-top:4px;">Edit timing</a>`
+    : '';
+  return `<div class="mono" style="font-size:0.68rem; color:${timingColor}; margin-top:8px;">${timingText}</div>${editLink}`;
+}
+
+async function openBatch(batchId, batchCode){
+  document.getElementById('batchListScreen').classList.add('hidden');
+  document.getElementById('internProfileScreen').classList.add('hidden');
+  document.getElementById('internListScreen').classList.remove('hidden');
+  document.getElementById('currentBatchLabel').textContent = batchCode;
+
+  const listEl = document.getElementById('internList');
+  listEl.innerHTML = '<div class="empty-state">Loading interns...</div>';
+
+  let interns;
+  try { interns = await apiFetch('/batches/' + batchId + '/interns'); }
+  catch (err) { listEl.innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`; return; }
+
+  if(interns.length === 0){
+    listEl.innerHTML = '<div class="empty-state">No interns in this batch yet.</div>';
+    return;
+  }
+
+  const projStatusBadge = (status) => {
+    if(!status) return '<span class="intern-row-meta" style="color:rgba(233,237,247,0.3);">No project yet</span>';
+    const colors = { submitted: 'var(--warn)', needs_revision: 'var(--danger)', approved: 'var(--success)' };
+    const labels = { submitted: '📁 Submitted', needs_revision: '📁 Needs Revision', approved: '📁 Approved' };
+    return `<span class="mono" style="font-size:0.66rem; color:${colors[status]};">${labels[status]}</span>`;
+  };
+
+  listEl.innerHTML = interns.map(p => {
+    const period = computeEndDate(p.startDate, p.durationDays);
+    let deadlineHtml = '<div class="intern-row-stat-num">—</div>';
+    if(period){
+      const color = period.daysRemaining > 3 ? 'var(--brand-blue-light)' : period.daysRemaining >= 0 ? 'var(--warn)' : 'var(--danger)';
+      const label = period.daysRemaining >= 0 ? period.daysRemaining + 'd left' : Math.abs(period.daysRemaining) + 'd over';
+      deadlineHtml = `<div class="intern-row-stat-num" style="color:${color};">${label}</div>`;
+    }
+    return `
+    <div class="intern-row" data-user-id="${p.userId}">
+      <div class="intern-row-left">
+        <div class="intern-row-avatar">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>
+        <div>
+          <div class="intern-row-name">${escapeHtml(p.name)}</div>
+          <div class="intern-row-meta">${escapeHtml(p.college)} · ${escapeHtml(p.department)}</div>
+          ${projStatusBadge(p.projectStatus)}
+        </div>
+      </div>
+      <div class="intern-row-right">
+        <div class="intern-row-stat"><div class="intern-row-stat-num">${p.daysPresent}/${p.durationDays}</div><div class="intern-row-stat-label">Days</div></div>
+        <div class="intern-row-stat"><div class="intern-row-stat-num">${p.workdoneEntries}</div><div class="intern-row-stat-label">Entries</div></div>
+        <div class="intern-row-stat">${deadlineHtml}<div class="intern-row-stat-label">Deadline</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  listEl.querySelectorAll('.intern-row').forEach(row=>{
+    row.addEventListener('click', ()=>{
+      const p = interns.find(i => i.userId === row.dataset.userId);
+      openInternProfile(p, batchCode);
+    });
+  });
+
+  document.getElementById('backToInternList').textContent = batchCode;
+  document.getElementById('internListScreen').dataset.batchId = batchId;
+  document.getElementById('internListScreen').dataset.batchCode = batchCode;
+
+  if(currentUser.role === 'admin'){
+    document.getElementById('assignStaffPanel').classList.remove('hidden');
+    await refreshAssignStaffPanel(batchId);
+  } else {
+    document.getElementById('assignStaffPanel').classList.add('hidden');
+  }
+}
+
+async function refreshAssignStaffPanel(batchId){
+  const [batches, allStaff] = await Promise.all([
+    apiFetch('/batches'),
+    apiFetch('/admin/staff'),
+  ]);
+  const batch = batches.find(b => b.id === batchId);
+  const assigned = batch ? batch.assignedStaff : [];
+
+  const listEl = document.getElementById('assignedStaffList');
+  if(assigned.length === 0){
+    listEl.innerHTML = '<div class="empty-state" style="padding:20px;">No staff assigned yet.</div>';
+  } else {
+    listEl.innerHTML = assigned.map(s => `
+      <div class="intern-row" style="cursor:default;">
+        <div class="intern-row-left">
+          <div class="intern-row-avatar" style="background: linear-gradient(135deg, #a78bff, var(--purple));">${escapeHtml(s.name.charAt(0).toUpperCase())}</div>
+          <div class="intern-row-name">${escapeHtml(s.name)}</div>
+        </div>
+        <button class="logout-btn" data-remove-staff="${s.id}" style="color:var(--danger);">Remove ✕</button>
+      </div>`).join('');
+
+    listEl.querySelectorAll('[data-remove-staff]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        try{
+          await apiFetch('/admin/batches/' + batchId + '/assign-staff/' + btn.dataset.removeStaff, { method: 'DELETE' });
+          await refreshAssignStaffPanel(batchId);
+        } catch (err) { alert(err.message); }
+      });
+    });
+  }
+
+  const assignedIds = new Set(assigned.map(s => s.id));
+  const available = allStaff.filter(s => !assignedIds.has(s.id));
+  const selectEl = document.getElementById('assignStaffSelect');
+  selectEl.innerHTML = available.length === 0
+    ? '<option value="">No available staff</option>'
+    : available.map(s => `<option value="${s.id}">${escapeHtml(s.name)}${s.title ? ' — ' + escapeHtml(s.title) : ''}</option>`).join('');
+}
+
+document.getElementById('assignStaffBtn').addEventListener('click', async ()=>{
+  const batchId = document.getElementById('internListScreen').dataset.batchId;
+  const staffUserId = document.getElementById('assignStaffSelect').value;
+  if(!staffUserId) return;
+
+  const btn = document.getElementById('assignStaffBtn');
+  btn.disabled = true;
+  try{
+    await apiFetch('/admin/batches/' + batchId + '/assign-staff', {
+      method: 'POST',
+      body: JSON.stringify({ staffUserId }),
+    });
+    await refreshAssignStaffPanel(batchId);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function openInternProfile(intern, batchCode){
+  document.getElementById('internListScreen').classList.add('hidden');
+  document.getElementById('internProfileScreen').classList.remove('hidden');
+  document.getElementById('currentInternLabel').textContent = intern.name;
+
+  const [attRows, workRows] = await Promise.all([
+    apiFetch('/attendance/' + intern.userId),
+    apiFetch('/workdone/' + intern.userId),
+  ]);
+  const attendance = normalizeAttendance(attRows);
+  const workdone = normalizeWorkdone(workRows);
+
+  document.getElementById('pfName').textContent = intern.name;
+  document.getElementById('pfEmail').textContent = intern.email;
+  document.getElementById('pfCollege').textContent = intern.college;
+  document.getElementById('pfDept').textContent = intern.department;
+  document.getElementById('pfBatch').textContent = batchCode;
+  document.getElementById('pfDuration').textContent = intern.durationDays + ' days';
+
+  const periodResult = computeEndDate(intern.startDate, intern.durationDays);
+  const endDateEl = document.getElementById('pfEndDate');
+  const remainingEl = document.getElementById('pfDaysRemaining');
+  if(periodResult){
+    endDateEl.textContent = formatDate(periodResult.endDateStr);
+    if(periodResult.daysRemaining > 3){
+      remainingEl.textContent = periodResult.daysRemaining + ' days';
+      remainingEl.style.color = '';
+    } else if(periodResult.daysRemaining >= 0){
+      remainingEl.textContent = periodResult.daysRemaining + ' days';
+      remainingEl.style.color = 'var(--warn)';
+    } else {
+      remainingEl.textContent = Math.abs(periodResult.daysRemaining) + ' days overdue';
+      remainingEl.style.color = 'var(--danger)';
+    }
+  } else {
+    endDateEl.textContent = '—';
+    remainingEl.textContent = '—';
+  }
+
+  document.getElementById('pfDaysPresent').textContent = attendance.length;
+  document.getElementById('pfEntries').textContent = workdone.length;
+
+  const logEl = document.getElementById('internWorkLog');
+  if(workdone.length === 0){
+    logEl.innerHTML = '<div class="log-empty">No workdone entries yet.</div>';
+  } else {
+    const sorted = [...workdone].sort((a,b)=> (a.date+a.loggedAt < b.date+b.loggedAt ? 1 : -1));
+    logEl.innerHTML = sorted.map(entry => {
+      const att = attendance.find(a => a.date === entry.date);
+      const locTag = att ? `<span class="log-entry-loc">📍 On-site</span>` : '';
+      const hoursTag = entry.hours ? `${entry.hours}h logged` : '';
+      return `<div class="log-entry">
+        <div class="log-entry-head"><span class="log-entry-date">${formatDate(entry.date)} — ${escapeHtml(entry.title)}</span>${locTag}</div>
+        <div class="log-entry-text">${escapeHtml(entry.text)}</div>
+        ${hoursTag ? `<div class="log-entry-hours">${hoursTag}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  currentEvalTarget = intern;
+  await loadEvalFormForIntern(intern);
+  await loadProjectReviewForIntern(intern);
+}
+
+/* ============================================================
+   STAFF/ADMIN: EVALUATION FORM (AICTE Format 6)
+============================================================ */
+let currentEvalTarget = null;
+
+const EVAL_PARAMS = [
+  'Performs in a dependable manner',
+  'Cooperates with co-workers and supervisors',
+  'Shows interest in work',
+  'Learns quickly',
+  'Shows initiative',
+  'Produces high quality work',
+  'Accepts responsibility',
+  'Accepts criticism',
+  'Demonstrates organizational skills',
+  'Uses technical knowledge and expertise',
+  'Shows good judgment',
+  'Demonstrates creativity/originality',
+  'Analyzes problems effectively',
+  'Is self-reliant',
+  'Communicates well',
+  'Writes effectively',
+  'Has a professional attitude',
+  'Gives a professional appearance',
+  'Is punctual',
+  'Uses time effectively'
+];
+// Backend rating enum values — the label shown to staff differs slightly
+// (spaces vs underscores) from what's actually stored/sent to the API.
+const EVAL_RATINGS = ['needs_improvement', 'satisfactory', 'good', 'excellent'];
+const EVAL_RATING_LABELS = { needs_improvement: 'Needs improvement', satisfactory: 'Satisfactory', good: 'Good', excellent: 'Excellent' };
+
+function renderEvalRatingGroup(containerEl, paramKey, selectedVal){
+  containerEl.innerHTML = EVAL_RATINGS.map(r => `
+    <button type="button" class="eval-rating-opt ${r === selectedVal ? 'selected' : ''}" data-param="${escapeHtml(paramKey)}" data-val="${r}">${EVAL_RATING_LABELS[r]}</button>
+  `).join('');
+}
+
+function renderEvalParamTable(existingRatings){
+  const tableEl = document.getElementById('evalParamTable');
+  tableEl.innerHTML = EVAL_PARAMS.map(p => `
+    <div class="eval-param-row">
+      <div class="eval-param-label">${escapeHtml(p)}</div>
+      <div class="eval-rating-group" data-param-group="${escapeHtml(p)}"></div>
+    </div>
+  `).join('');
+  EVAL_PARAMS.forEach(p => {
+    const group = tableEl.querySelector(`[data-param-group="${CSS.escape(p)}"]`);
+    renderEvalRatingGroup(group, p, existingRatings ? existingRatings[p] : null);
+  });
+}
+
+async function loadEvalFormForIntern(intern){
+  let existing = null;
+  try { existing = await apiFetch('/evaluations/' + intern.userId); } catch { /* none yet */ }
+
+  renderEvalParamTable(existing ? existing.ratings : null);
+  const overallGroup = document.getElementById('evalOverallGroup');
+  renderEvalRatingGroup(overallGroup, '__overall__', existing ? existing.overall : null);
+
+  document.getElementById('evalSupervisorName').value = currentUser.name;
+  document.getElementById('evalSupervisorName').disabled = true;
+  document.getElementById('evalSupervisorTitle').placeholder = '(not stored per-evaluation — informational only)';
+  document.getElementById('evalComments').value = existing?.comments || '';
+
+  const banner = document.getElementById('evalStatusBanner');
+  if(existing && existing.submitted){
+    banner.className = 'eval-status-banner done';
+    const supName = existing.supervisor ? existing.supervisor.name : 'staff';
+    banner.textContent = `✓ Evaluation submitted by ${supName} on ${formatDate(existing.submitted_at.slice(0,10))}. Saving again will update it.`;
+  } else {
+    banner.className = 'eval-status-banner pending';
+    banner.textContent = 'Not yet evaluated. Rate every parameter and overall performance, then save.';
+  }
+}
+
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.eval-rating-opt');
+  if(!btn) return;
+  const group = btn.parentElement;
+  group.querySelectorAll('.eval-rating-opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+});
+
+document.getElementById('saveEvaluationBtn').addEventListener('click', async ()=>{
+  if(!currentEvalTarget) return;
+
+  const ratings = {};
+  let missing = false;
+  EVAL_PARAMS.forEach(p => {
+    const selected = document.querySelector(`[data-param-group="${CSS.escape(p)}"] .eval-rating-opt.selected`);
+    if(!selected){ missing = true; return; }
+    ratings[p] = selected.dataset.val;
+  });
+  const overallSelected = document.getElementById('evalOverallGroup').querySelector('.eval-rating-opt.selected');
+  if(!overallSelected) missing = true;
+
+  const comments = document.getElementById('evalComments').value.trim();
+
+  if(missing){
+    alert('Please rate every behavior parameter and select an overall performance rating before saving.');
+    return;
+  }
+
+  const btn = document.getElementById('saveEvaluationBtn');
+  btn.disabled = true;
+  try{
+    await apiFetch('/evaluations/' + currentEvalTarget.userId, {
+      method: 'POST',
+      body: JSON.stringify({ ratings, overall: overallSelected.dataset.val, comments }),
+    });
+    const original = btn.textContent;
+    btn.textContent = '✓ Saved';
+    setTimeout(()=>{ btn.textContent = original; }, 1400);
+    await loadEvalFormForIntern(currentEvalTarget);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('backToBatches').addEventListener('click', ()=> switchStaffView('batches'));
+
+/* ============================================================
+   STAFF/ADMIN: FINAL PROJECT REVIEW
+============================================================ */
+let currentProjectReviewTarget = null;
+const PROJECT_STATUS_OPTIONS = ['submitted', 'needs_revision', 'approved'];
+const PROJECT_STATUS_OPTION_LABELS = { submitted: 'Submitted', needs_revision: 'Needs Revision', approved: 'Approved' };
+
+function renderProjectStatusGroup(containerEl, selectedVal){
+  containerEl.innerHTML = PROJECT_STATUS_OPTIONS.map(s => `
+    <button type="button" class="eval-rating-opt ${s === selectedVal ? 'selected' : ''}" data-val="${s}">${PROJECT_STATUS_OPTION_LABELS[s]}</button>
+  `).join('');
+}
+
+async function loadProjectReviewForIntern(intern){
+  let project = null;
+  try { project = await apiFetch('/projects/' + intern.userId); } catch { /* none submitted yet */ }
+
+  const emptyEl = document.getElementById('projReviewEmpty');
+  const contentEl = document.getElementById('projReviewContent');
+
+  if(!project){
+    emptyEl.classList.remove('hidden');
+    contentEl.classList.add('hidden');
+    currentProjectReviewTarget = null;
+    return;
+  }
+
+  emptyEl.classList.add('hidden');
+  contentEl.classList.remove('hidden');
+  currentProjectReviewTarget = intern;
+
+  document.getElementById('projReviewTitle').textContent = project.title;
+  document.getElementById('projReviewDescription').textContent = project.description;
+
+  const linksEl = document.getElementById('projReviewLinks');
+  let linksHtml = '';
+  if(project.github_url) linksHtml += `<a href="${escapeHtml(project.github_url)}" target="_blank" rel="noopener" class="item" style="text-decoration:none;">🔗 GitHub</a>`;
+  if(project.live_url) linksHtml += `<a href="${escapeHtml(project.live_url)}" target="_blank" rel="noopener" class="item" style="text-decoration:none;">🌐 Live Demo</a>`;
+  if(project.tech_stack) linksHtml += `<span class="item">🛠️ ${escapeHtml(project.tech_stack)}</span>`;
+  linksEl.innerHTML = linksHtml || '<span class="item">No links provided</span>';
+
+  renderProjectStatusGroup(document.getElementById('projReviewStatusGroup'), project.status);
+  document.getElementById('projReviewFeedback').value = project.staff_feedback || '';
+}
+
+document.getElementById('saveProjectReviewBtn').addEventListener('click', async ()=>{
+  if(!currentProjectReviewTarget) return;
+
+  const statusSelected = document.getElementById('projReviewStatusGroup').querySelector('.eval-rating-opt.selected');
+  if(!statusSelected){
+    alert('Please select a review status.');
+    return;
+  }
+  const feedback = document.getElementById('projReviewFeedback').value.trim();
+
+  const btn = document.getElementById('saveProjectReviewBtn');
+  btn.disabled = true;
+  try{
+    await apiFetch('/projects/' + currentProjectReviewTarget.userId + '/review', {
+      method: 'PATCH',
+      body: JSON.stringify({ status: statusSelected.dataset.val, feedback }),
+    });
+    const original = btn.textContent;
+    btn.textContent = '✓ Saved';
+    setTimeout(()=>{ btn.textContent = original; }, 1400);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('backToBatches2').addEventListener('click', ()=> switchStaffView('batches'));
+document.getElementById('backToInternList').addEventListener('click', ()=>{
+  document.getElementById('internProfileScreen').classList.add('hidden');
+  document.getElementById('internListScreen').classList.remove('hidden');
+});
+
+/* ============================================================
+   ADMIN: CREATE STAFF/ADMIN ACCOUNT
+============================================================ */
+document.getElementById('createUserRole').addEventListener('change', function(){
+  const isAdmin = this.value === 'admin';
+  document.getElementById('createUserPasswordField').classList.toggle('hidden', !isAdmin);
+  document.getElementById('createUserBtn').textContent = isAdmin ? 'Create Admin Account →' : 'Generate Passkey & Create Account →';
+});
+
+document.getElementById('createUserBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('createUserName').value.trim();
+  const email = document.getElementById('createUserEmail').value.trim();
+  const role = document.getElementById('createUserRole').value;
+  const title = document.getElementById('createUserTitle').value.trim();
+  const password = document.getElementById('createUserPassword').value;
+
+  const errEl = document.getElementById('createUserError');
+  errEl.style.display = 'none';
+  document.getElementById('createUserPasskeyResult').classList.add('hidden');
+
+  if(!name || !email){
+    errEl.textContent = 'Please fill in name and email.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if(role === 'admin' && (!password || password.length < 8)){
+    errEl.textContent = 'Admin accounts require a password of at least 8 characters.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('createUserBtn');
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Creating...';
+
+  try{
+    const payload = { name, email, role, title: title || undefined };
+    if(role === 'admin') payload.password = password;
+
+    const created = await apiFetch('/admin/create-user', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    document.getElementById('createUserName').value = '';
+    document.getElementById('createUserEmail').value = '';
+    document.getElementById('createUserTitle').value = '';
+    document.getElementById('createUserPassword').value = '';
+    btn.textContent = original;
+
+    const resultEl = document.getElementById('createUserPasskeyResult');
+    const valueEl = document.getElementById('createUserPasskeyValue');
+    const noteEl = document.getElementById('createUserPasskeyNote');
+
+    if(created.passkey){
+      document.getElementById('createUserPasskeyText').textContent =
+        `✓ Staff account created for ${created.email}. Give them this passkey to log in for the first time:`;
+      valueEl.textContent = created.passkey;
+      valueEl.style.cursor = 'pointer';
+      valueEl.onclick = ()=>{
+        navigator.clipboard.writeText(created.passkey).then(()=>{
+          const orig = valueEl.textContent;
+          valueEl.textContent = 'Copied ✓';
+          setTimeout(()=>{ valueEl.textContent = orig; }, 1200);
+        });
+      };
+      noteEl.textContent = '⚠️ This passkey is shown once and can\'t be retrieved again — copy it now.';
+      noteEl.classList.remove('hidden');
+      valueEl.classList.remove('hidden');
+    } else {
+      document.getElementById('createUserPasskeyText').textContent =
+        `✓ Admin account created for ${created.email}. They can log in immediately with the password you set — no passkey step.`;
+      valueEl.classList.add('hidden');
+      noteEl.classList.add('hidden');
+    }
+    resultEl.classList.remove('hidden');
+
+    await refreshStaffDirectory();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+    btn.textContent = original;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ============================================================
+   ADMIN: STAFF DIRECTORY
+============================================================ */
+/* ============================================================
+   ADMIN: ATTENDANCE MONITORING
+============================================================ */
+let attendanceMonitorRecords = [];
+
+async function refreshAttendanceMonitor(){
+  const listEl = document.getElementById('amRecordsList');
+  listEl.innerHTML = '<div class="empty-state">Loading attendance...</div>';
+
+  let data;
+  try { data = await apiFetch('/admin/attendance'); }
+  catch (err) { listEl.innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`; return; }
+
+  document.getElementById('amPresentToday').textContent = data.presentToday;
+  document.getElementById('amTotalStaff').textContent = data.totalStaff;
+  document.getElementById('amTotalInterns').textContent = data.totalInterns;
+
+  attendanceMonitorRecords = data.records;
+  renderAttendanceMonitorList();
+}
+
+function renderAttendanceMonitorList(){
+  const listEl = document.getElementById('amRecordsList');
+  const filter = document.getElementById('amRoleFilter').value;
+  const filtered = filter === 'all' ? attendanceMonitorRecords : attendanceMonitorRecords.filter(r => r.role === filter);
+
+  if(filtered.length === 0){
+    listEl.innerHTML = '<div class="empty-state">No attendance records match this filter.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(r => {
+    const time = new Date(r.checkInTime).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+    const checkOutText = r.checkOutTime
+      ? new Date(r.checkOutTime).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' })
+      : '— still in';
+    const roleColor = r.role === 'staff' ? 'var(--purple)' : 'var(--brand-blue-light)';
+    return `
+    <div class="intern-row" style="cursor:default;">
+      <div class="intern-row-left">
+        <div class="intern-row-avatar" style="background: ${roleColor};">${escapeHtml(r.name.charAt(0).toUpperCase())}</div>
+        <div>
+          <div class="intern-row-name">${escapeHtml(r.name)} <span class="role-badge" style="background:rgba(233,237,247,0.08); color:${roleColor};">${escapeHtml(r.role)}</span></div>
+          <div class="intern-row-meta">${escapeHtml(r.email)}</div>
+        </div>
+      </div>
+      <div class="intern-row-right">
+        <div class="intern-row-stat"><div class="intern-row-stat-num">${formatDate(r.date)}</div><div class="intern-row-stat-label">Date</div></div>
+        <div class="intern-row-stat"><div class="intern-row-stat-num">${time}</div><div class="intern-row-stat-label">Check-In</div></div>
+        <div class="intern-row-stat"><div class="intern-row-stat-num">${checkOutText}</div><div class="intern-row-stat-label">Check-Out</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('amRoleFilter').addEventListener('change', renderAttendanceMonitorList);
+
+/* ============================================================
+   CSV DOWNLOADS — auth needs a header, so a plain <a href> won't work;
+   fetch the file as a blob and trigger the download manually.
+============================================================ */
+async function downloadFile(path, filename){
+  try{
+    const token = getAccessToken();
+    const res = await fetch(API_BASE + path, {
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+    });
+    if(!res.ok){
+      const data = await res.json().catch(()=>({}));
+      throw new Error(data.error || `Download failed (${res.status})`);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+document.getElementById('exportInternsCsvBtn').addEventListener('click', ()=>{
+  downloadFile('/admin/export/interns.csv', 'interns.csv');
+});
+document.getElementById('exportStaffCsvBtn').addEventListener('click', ()=>{
+  downloadFile('/admin/export/staff.csv', 'staff.csv');
+});
+
+/* ============================================================
+   DAILY ATTENDANCE REGISTER — everyone (staff+intern), Present/Absent
+   for a chosen date, styled like a physical attendance register.
+============================================================ */
+document.getElementById('generateRegisterBtn').addEventListener('click', async ()=>{
+  const date = document.getElementById('registerDateInput').value || todayStr();
+  const btn = document.getElementById('generateRegisterBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Generating...'; btn.disabled = true;
+
+  try{
+    const data = await apiFetch('/admin/reports/daily-roster?date=' + date);
+    openDailyRegisterDocument(data.date, data.roster);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.textContent = original; btn.disabled = false;
+  }
+});
+
+function openDailyRegisterDocument(date, roster){
+  const presentCount = roster.filter(r => r.present).length;
+
+  const rows = roster.map((r, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td>${escapeHtml(r.name)}</td>
+      <td style="text-transform:capitalize;">${escapeHtml(r.role)}</td>
+      <td>${escapeHtml(r.batchCode || '—')}</td>
+      <td>${r.present ? new Date(r.checkInTime).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : '—'}</td>
+      <td>${r.present ? '<span class="status-pill">Present ✓</span>' : '<span class="status-pill" style="background:#fdeceb; color:#dc2626;">Absent</span>'}</td>
+    </tr>`).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Daily Register — ${formatDate(date)}</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;} body{font-family:'Space Grotesk',sans-serif;color:#1a1f2e;background:#fff;padding:50px 60px;max-width:960px;margin:0 auto;}
+  .report-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1e6fd9;padding-bottom:20px;margin-bottom:26px;}
+  .brand{font-weight:700;font-size:1.2rem;color:#0a1a3e;} .brand .sub{display:block;font-size:0.68rem;font-weight:400;color:#6b7280;margin-top:2px;}
+  .report-meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#6b7280;}
+  h1{font-size:1.5rem;margin-bottom:20px;color:#0a1a3e;}
+  .summary-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; }
+  .summary-box{ padding:16px; border:1px solid #e5e7eb; border-radius:10px; text-align:center; }
+  .summary-num{ font-family:'JetBrains Mono',monospace; font-size:1.4rem; font-weight:600; color:#1e6fd9; }
+  .summary-label{ font-size:0.68rem; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em; margin-top:4px; }
+  table{ width:100%; border-collapse:collapse; font-size:0.85rem; }
+  th{ text-align:left; padding:10px 14px; background:#f3f4f6; font-family:'JetBrains Mono',monospace; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.05em; color:#4b5563; border-bottom:2px solid #e5e7eb; }
+  td{ padding:10px 14px; border-bottom:1px solid #e5e7eb; }
+  tr:nth-child(even){ background:#fafbfc; }
+  .status-pill{ background:#e6fbf1; color:#0d9f5f; padding:3px 10px; border-radius:100px; font-size:0.72rem; font-weight:600; }
+  .footer{margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb;font-size:0.72rem;color:#9ca3af;text-align:center;}
+  @media print{ body{padding:24px 30px;} .no-print{display:none;} }
+  .print-btn{position:fixed;top:20px;right:20px;padding:10px 20px;background:#1e6fd9;color:#fff;border:none;border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;cursor:pointer;}
+  </style></head><body>
+  <button class="print-btn no-print" onclick="window.print()">Download / Print PDF</button>
+  <div class="report-header">
+    <div class="brand">ALTRUISTY<span class="sub">Innovation Pvt Ltd</span></div>
+    <div class="report-meta">Generated ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>
+  </div>
+  <h1>Daily Attendance Register — ${formatDate(date)}</h1>
+  <div class="summary-grid">
+    <div class="summary-box"><div class="summary-num">${roster.length}</div><div class="summary-label">Total People</div></div>
+    <div class="summary-box"><div class="summary-num">${presentCount}</div><div class="summary-label">Present</div></div>
+    <div class="summary-box"><div class="summary-num">${roster.length - presentCount}</div><div class="summary-label">Absent</div></div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Batch</th><th>Check-In</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="footer">Altruisty Innovation Pvt Ltd · example.com · Auto-compiled daily attendance register.</div>
+  </body></html>`;
+
+  const blob = new Blob([html], { type:'text/html' });
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+async function refreshStaffDirectory(){
+  const listEl = document.getElementById('staffDirList');
+  listEl.innerHTML = '<div class="empty-state">Loading staff...</div>';
+
+  let staff;
+  try { staff = await apiFetch('/admin/staff'); }
+  catch (err) { listEl.innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`; return; }
+
+  if(staff.length === 0){
+    listEl.innerHTML = '<div class="empty-state">No staff accounts yet — create one above.</div>';
+    return;
+  }
+
+  listEl.innerHTML = staff.map(s => `
+    <div class="intern-row">
+      <div class="intern-row-left">
+        <div class="intern-row-avatar" style="background: linear-gradient(135deg, #a78bff, var(--purple));">${escapeHtml(s.name.charAt(0).toUpperCase())}</div>
+        <div>
+          <div class="intern-row-name">${escapeHtml(s.name)}</div>
+          <div class="intern-row-meta">${escapeHtml(s.email)}${s.title ? ' · ' + escapeHtml(s.title) : ''}</div>
+        </div>
+      </div>
+      <div class="intern-row-right">
+        <div class="intern-row-stat"><div class="intern-row-stat-num">${s.daysLogged}</div><div class="intern-row-stat-label">Days Logged</div></div>
+        <div class="intern-row-stat"><div class="intern-row-stat-num">${s.workdoneEntries}</div><div class="intern-row-stat-label">Entries</div></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   ADMIN: COMPANY WORKFLOW
+============================================================ */
+async function refreshCompanyWorkflow(){
+  let wf;
+  try { wf = await apiFetch('/admin/workflow'); }
+  catch (err) {
+    document.getElementById('workflowStages').innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
+    return;
+  }
+
+  document.getElementById('wfTotalInterns').textContent = wf.totalInterns;
+  document.getElementById('wfTotalStaff').textContent = wf.totalStaff;
+  document.getElementById('wfTotalBatches').textContent = wf.totalBatches;
+  document.getElementById('wfCompleted').textContent = wf.completed;
+
+  const stageColors = { 'Stage 1 — Training':'#4fa3ff', 'Stage 2 — Internship':'#1e6fd9', 'Stage 3 — Certification Ready':'#33d68f' };
+  const stagesEl = document.getElementById('workflowStages');
+  stagesEl.innerHTML = Object.keys(wf.stages).map(label => `
+    <div class="batch-card" style="cursor:default;">
+      <div class="batch-card-id" style="color:${stageColors[label]};">${label.toUpperCase()}</div>
+      <div class="batch-card-count">${wf.stages[label].length}</div>
+      <div class="batch-card-label">Intern${wf.stages[label].length===1?'':'s'}</div>
+    </div>`).join('');
+
+  // batch breakdown — group the flat intern list by batch
+  const batchMap = {};
+  Object.values(wf.stages).flat().forEach(entry => {
+    if(!batchMap[entry.batch]) batchMap[entry.batch] = [];
+    batchMap[entry.batch].push(entry);
+  });
+
+  const batchListEl = document.getElementById('workflowBatchList');
+  const batchIds = Object.keys(batchMap);
+  if(batchIds.length === 0){
+    batchListEl.innerHTML = '<div class="empty-state">No batches yet.</div>';
+  } else {
+    batchListEl.innerHTML = batchIds.map(bid => {
+      const members = batchMap[bid];
+      return `
+      <div class="intern-row" style="cursor:default;">
+        <div class="intern-row-left">
+          <div class="intern-row-avatar" style="background: linear-gradient(135deg, var(--brand-blue-light), var(--brand-blue));">${escapeHtml(bid.charAt(0).toUpperCase())}</div>
+          <div>
+            <div class="intern-row-name">${escapeHtml(bid)}</div>
+            <div class="intern-row-meta">${members.length} intern${members.length===1?'':'s'}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+</script>
+
+</body>
+</html>
